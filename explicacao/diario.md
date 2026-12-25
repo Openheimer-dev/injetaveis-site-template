@@ -92,3 +92,49 @@ Registro feito na hora em que cada etapa acontece. Horários no fuso do computad
 - Checklist de revisão por imagem (texto acidental, mãos, rostos, seringa, anatomia/objetos, direção de arte, enquadramento, registro no diário) e fallback para placeholders se a cota acabar.
 - Nenhuma imagem de produção foi gerada ainda: a Fase 2 só começa após o "ok" do usuário ao plano.
 
+### 25/12/2026 00:21 — Usuário deu "ok" ao plano
+- Usuário respondeu "ok" ao plano da Fase 1. Início da Fase 2: geração das imagens pelo Flow, começando pelas de prioridade P1.
+
+### 25/12/2026 00:21 — Ferramentas para extrair prompts e gerar imagens
+- `scripts/extrair-prompts.py` lê a tabela de `docs/imagens.md` e grava `imagens-originais/prompts.tsv` (nome, proporção mestra, prioridade e prompt completo). Conferido: 17 prompts (9 P1, 8 P2), nenhum truncado.
+- `scripts/gerar-imagens.sh` percorre o TSV, pula imagem já existente, chama o `gflow image t2i` com as variáveis de ambiente do host e registra tudo em `imagens-originais/geracao.log`.
+- Conferido que o ImageMagick 7.1.2 do host tem delegados para AVIF (1.23.7), HEIC e WebP (libwebp 1.6.0) — será usado para otimizar na Fase 2.
+
+### 25/12/2026 00:22 — `hero-gota-fallback` (P1) gerada e aprovada
+- Primeira tentativa levou ~58 s (houve um aviso do gflow: token recusado e renovado uma vez em navegador limpo, sem custo). Saída: `imagens-originais/hero-gota-fallback.jpg`, 896×1200 (3:4), 79.745 bytes.
+- Revisão visual: uma única gota translúcida perolada em formato de gota, flutuando acima de papel osso granulado, com sombra suave à direita; paleta osso/areia/âmbar; sem texto, sem letras, sem logotipo; nada de mãos, rostos ou objetos estranhos. Aprovada.
+- Disparei em segundo plano a geração das demais 8 imagens P1 (`scripts/gerar-imagens.sh P1`).
+
+### 25/12/2026 00:31 — Lote P1 concluído e revisado (9 imagens P1 aprovadas)
+- O lote rodou das 00:23 às 00:30 (≈50–85 s por imagem; o `gflow` renovou o token uma vez em `hero-gota-fallback`, sem custo). Resultado: 9 nomes processados, 0 falhas (`imagens-originais/geracao.log`).
+- Revisão visual de cada arquivo novo:
+  - `sobre-01` (896×1200, 113 KB) — **aprovada.** Close de ombro/clavícula com gota de sérum cristalino escorrendo, pele com textura real, tecido vinho desfocado no canto; sem rosto, sem mãos, sem texto.
+  - `proc-toxina` (896×1200, 145 KB) — **aprovada.** Frasco de vidro transparente sem rótulo e seringa estéril reta e única (agulha, êmbolo e corpo proporcionais), em diagonal sobre travertino, fita de seda vinho; sem mãos, sem texto.
+  - `proc-preenchimento` (896×1200, 85 KB) — **aprovada.** Duas gotas cristalinas de gel sobre cerâmica creme, com um pequeno ponto vinho; fundo areia; sem texto, sem mãos.
+  - `proc-bioestimuladores` (896×1200, 124 KB) — **aprovada.** Frasco âmbar conta-gotas sem rótulo com líquido dourado sobre travertino poroso; tecido vinho desfocado ao fundo; sem rótulo, sem texto.
+  - `proc-skinbooster` (896×1200, 83 KB) — **aprovada.** Gotas cristalinas de tamanhos variados sobre placa de vidro fosco tom nude, com película de gel e um detalhe vinho; sem recipientes, sem texto.
+  - `profissional` (896×1200, 108 KB) — **aprovada.** Retrato editorial de mulher em três quartos com olhar direto, coque baixo, blazer/jaleco claro de corte minimalista sobre blusa areia, parede osso com luz lateral; mãos fora do quadro, sem texto ou logotipo na roupa.
+  - `espaco-sala` (896×1200, 120 KB) — **aprovada.** Sala de procedimento com maca estofada areia e linho osso, cadeira de madeira e palha, bancada de travertino, cortina de linho e nicho iluminado; sem letreiros nem equipamentos chamativos.
+  - `espaco-recepcao` (1200×896, 125 KB) — **aprovada.** Recepção com balcão curvo em gesso osso + travertino, banco vinho, espelho orgânico de latão, vaso de cerâmica com ramos secos, paredes curvas com luz embutida; sem texto, sem telas, sem pessoas.
+- Nenhuma imagem P1 precisou ser refeita. Créditos: 50 antes e 50 depois (`gflow credits list`).
+
+### 25/12/2026 00:38 — Lote P2 concluído e revisado (8 imagens P2 aprovadas)
+- Disparei `scripts/gerar-imagens.sh P2` em segundo plano (00:30–00:38; ≈50–77 s por imagem; 8 nomes, 0 falhas).
+- Revisão visual:
+  - `sobre-02` (1200×896, 150 KB) — **aprovada.** Natureza-morta sobre travertino: frasco âmbar conta-gotas sem rótulo, placa de pedra osso com gota de sérum, linho areia e pétala vinho; sem texto.
+  - `consulta-01` (896×1200, 114 KB) — **aprovada.** Sala de consulta com mesa redonda de travertino, duas xícaras de chá, caderno aberto em branco (capa kraft) e caneta vinho; poltronas areia desfocadas e arco de gesso ao fundo; sem texto legível, sem pessoas.
+  - `consulta-02` (896×1200, 132 KB) — **aprovada.** Perfil de mulher com olhos fechados e expressão serena, pele natural com sardas e linhas suaves, cabelo preso, alça osso com debrum vinho; sem mãos, sem acessórios, sem agulhas, sem texto.
+  - `consulta-03` (896×1200, 170 KB) — **aprovada.** Prancheta de madeira com papel em branco, lápis apontado, espelho redondo de latão, frasco âmbar desfocado no topo, linho osso e flor seca vinho; sem texto.
+  - `consulta-04` (896×1200, 155 KB) — **aprovada.** Xícara de vidro âmbar com chá e fio de vapor, espelho de latão sobre linho osso e ramo seco vinho; sem texto.
+  - `espaco-detalhe-01` (1024×1024, 126 KB) — **aprovada.** Bancada de travertino com dois frascos âmbar sem rótulo, pote de cerâmica fosca, linho dobrado e flor seca vinho, sob sombra diagonal; sem texto.
+  - `espaco-detalhe-02` (896×1200, 125 KB) — **aprovada.** Poltrona em bouclé areia com almofada vinho e manta de linho osso, mesa lateral de pedra bege com livro fechado sem texto e copo âmbar, arco de gesso ao fundo; sem pessoas.
+  - `espaco-lounge` (1376×768, 142 KB) — **aprovada.** Lounge amplo com sofá modular claro, duas poltronas curvas areia, mesa de travertino com vaso e ramos secos, tapete de lã cru, painel curvo com luz indireta e janelas altas com cortina de linho à direita; sem texto, sem pessoas.
+- Total: **17 de 17 imagens aprovadas sem refação**. Créditos conferidos ao final: **50** (a geração `nano2` não consumiu créditos).
+
+### 25/12/2026 00:44 — Otimização das imagens e derivados
+- `scripts/otimizar-imagens.mjs` (roda no host com Node + ImageMagick 7.1.2): gera AVIF (qualidade 52) e WebP (qualidade 82) em `public/images/<base>-640` e `<base>-<mestra>` (mestra = largura real do original, limitada a 1200 px, sem upscale). Originais em `imagens-originais/` continuam fora do git.
+- `espaco-lounge` veio 1376×768; a mestra exportada ficou 1200×670 (proporção 16:9 preservada) e `src/config.js` foi ajustado (`largura: 1200, altura: 670`). As demais mestras: 896×1200 (retratos 3:4), 1200×896 (paisagens 4:3), 1024×1024 (quadrado).
+- Pesos finais: maior AVIF 57,1 KB (meta ≤ 250 KB) e maior WebP 89,8 KB (meta ≤ 350 KB) — bem abaixo das metas. Conferi visualmente a versão WebP de `consulta-03` (qualidade preservada, sem artefatos).
+- **Decisões de implementação registradas:** (1) em vez de arquivos de recorte separados por proporção, os cortes desktop/mobile são feitos por CSS (`aspect-ratio` + `object-fit: cover`) sobre a mesma mestra, como permitido em `docs/imagens.md`; (2) capa de Open Graph `public/images/og-cover.jpg` (1200×630, 71 KB) derivada da recepção, por ser a imagem mais arquitetônica e reconhecível; (3) `public/favicon.svg` com monograma “N” desenhado em SVG (traço osso sobre vinho, ponto champanhe), sem depender de fonte externa; (4) a legenda de cada imagem ilustrativa segue junto da figura (texto alternativo descreve a cena).
+- Erro corrigido no script: na primeira execução os arquivos saíram como `consulta-01.jpg-640.avif` (o `basename` não removia a extensão). Corrigi para remover `.jpg` antes de montar o nome, apaguei as saídas erradas de `public/images/` e rodei de novo — 68 arquivos AVIF/WebP + `og-cover.jpg` + `manifesto.txt`.
+

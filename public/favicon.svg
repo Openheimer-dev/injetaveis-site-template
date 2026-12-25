@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Nácar">
+  <rect width="64" height="64" rx="15" fill="#5A1F2A"/>
+  <path d="M19 47V18.5L43.5 45.5V18" fill="none" stroke="#F3EDE3" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="47.2" cy="46.8" r="3.3" fill="#C7A467"/>
+</svg>

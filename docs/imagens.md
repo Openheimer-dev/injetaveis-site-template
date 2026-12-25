@@ -1,6 +1,6 @@
 # Plano de imagens — Nácar
 
-> Fase 1: nenhuma imagem de produção foi gerada ainda. Este documento é o contrato para a Fase 2 (geração pelo Google Flow, revisão, otimização e fallback). A única imagem já gerada é a **imagem de teste da Fase 0** (`explicacao/teste-flow.jpg`), que não entra no site.
+> **Fase 2 concluída (25/12/2026):** as 17 imagens foram geradas pelo Google Flow (`nano2`), aprovadas na revisão visual sem refação e otimizadas em `public/images/` (AVIF + WebP em 640 px e na largura mestra, sem upscale). Os originais ficam em `imagens-originais/` (fora do git). Este documento registra o contrato usado e o status final na seção 7. A imagem de teste da Fase 0 (`explicacao/teste-flow.jpg`) não entrou no site.
 
 ## 1. Direção visual comum a todos os prompts
 
@@ -21,7 +21,7 @@ Todo prompt é autossuficiente e termina com o mesmo **sufixo de luz, cor e esti
 O Flow (modelo `nano2`, rota direta headless) entrega com segurança as proporções **3:4, 4:3, 1:1, 16:9 e 9:16**. Para não depender de proporções não medidas (que abrem navegador visível), cada imagem é gerada em uma dessas proporções **mestras** e recortada sem distorção no build/otimização (ou via `object-fit: cover` com `object-position` definido por slot) para a proporção do layout.
 
 - **Desktop e mobile** podem ter recortes diferentes da mesma mestra; os prompts deixam o assunto principal centralizado e com folga nas bordas para suportar os dois enquadramentos.
-- Formato final: **AVIF** e **WebP** em `public/images/`, com dois tamanhos quando a imagem passa de ~600 px de largura (ex.: `nome-800.avif/webp` e `nome-1600.avif/webp`) e `srcset`/`sizes` no HTML.
+- Formato final: **AVIF** e **WebP** em `public/images/`, com dois tamanhos quando a mestra passa de ~640 px: `nome-640.avif/webp` (telas pequenas) e `nome-<mestra>.avif/webp` (largura real do original, limitada a 1200 px, sem upscale), com `srcset`/`sizes` no HTML. O recorte de proporção para cada slot é feito por CSS (`aspect-ratio` + `object-fit: cover`), preservando a mestra.
 - **Prioridade P1** (gerar primeiro; essenciais para a primeira dobra e para a narrativa): imagens 01, 02, 04, 05, 06, 07, 12, 13, 14. **Prioridade P2:** 03, 08, 09, 10, 11, 15, 16, 17.
 - Se a cota diária acabar, as P1 já garantem hero, sobre, procedimentos, profissional e início da galeria; as vagas restantes usam placeholder visual (gradiente da paleta + nome do arquivo + legenda "Imagem em produção") e entram na lista de pendências do diário e do PDF.
 
@@ -69,31 +69,33 @@ O Flow (modelo `nano2`, rota direta headless) entrega com segurança as proporç
 
 1. Gerar cada imagem com `gflow image t2i "<prompt completo>" --model nano2 --aspect <mestra> -n 1 --out-file <pasta de originais>/<nome>.jpg` (originais em `imagens-originais/`, fora do git).
 2. Revisar visualmente; se reprovar, refazer (anotando no diário) e manter a melhor versão.
-3. Recortar para a proporção da tabela (quando diferente da mestra), redimensionar e exportar **AVIF** e **WebP** otimizados em `public/images/` (largura máxima ~1600 px; versão menor ~800 px para `srcset`).
-4. Conferir peso final (meta: cada imagem < 250 KB em AVIF, < 350 KB em WebP), dimensões e ausência de artefatos.
+3. Redimensionar (640 px e largura mestra, sem upscale, limitada a 1200 px) e exportar **AVIF** (qualidade 52) e **WebP** (qualidade 82) otimizados em `public/images/` com `scripts/otimizar-imagens.mjs`; o recorte para a proporção de cada slot é feito por CSS (`aspect-ratio` + `object-fit: cover`).
+4. Conferir peso final (meta: cada imagem < 250 KB em AVIF, < 350 KB em WebP), dimensões e ausência de artefatos. Resultado: maior AVIF 57,1 KB; maior WebP 89,8 KB.
 5. Registrar no diário cada geração, refação e eventual cota esgotada; atualizar a coluna de status abaixo.
 
 ## 7. Controle de status (preenchido na Fase 2)
 
-| # | Arquivo | Prioridade | Status |
-| --- | --- | --- | --- |
-| 01 | `hero-gota-fallback.webp` | P1 | a gerar |
-| 02 | `sobre-01.webp` | P1 | a gerar |
-| 03 | `sobre-02.webp` | P2 | a gerar |
-| 04 | `proc-toxina.webp` | P1 | a gerar |
-| 05 | `proc-preenchimento.webp` | P1 | a gerar |
-| 06 | `proc-bioestimuladores.webp` | P1 | a gerar |
-| 07 | `proc-skinbooster.webp` | P1 | a gerar |
-| 08 | `consulta-01.webp` | P2 | a gerar |
-| 09 | `consulta-02.webp` | P2 | a gerar |
-| 10 | `consulta-03.webp` | P2 | a gerar |
-| 11 | `consulta-04.webp` | P2 | a gerar |
-| 12 | `profissional.webp` | P1 | a gerar |
-| 13 | `espaco-sala.webp` | P1 | a gerar |
-| 14 | `espaco-recepcao.webp` | P1 | a gerar |
-| 15 | `espaco-detalhe-01.webp` | P2 | a gerar |
-| 16 | `espaco-detalhe-02.webp` | P2 | a gerar |
-| 17 | `espaco-lounge.webp` | P2 | a gerar |
+| # | Arquivo-base | Prioridade | Original (mestra) | Status |
+| --- | --- | --- | --- | --- |
+| 01 | `hero-gota-fallback` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 02 | `sobre-01` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 03 | `sobre-02` | P2 | 1200×896 | aprovada · otimizada (640 + 1200) |
+| 04 | `proc-toxina` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 05 | `proc-preenchimento` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 06 | `proc-bioestimuladores` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 07 | `proc-skinbooster` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 08 | `consulta-01` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 09 | `consulta-02` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 10 | `consulta-03` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 11 | `consulta-04` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 12 | `profissional` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 13 | `espaco-sala` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 14 | `espaco-recepcao` | P1 | 1200×896 | aprovada · otimizada (640 + 1200) |
+| 15 | `espaco-detalhe-01` | P2 | 1024×1024 | aprovada · otimizada (640 + 1024) |
+| 16 | `espaco-detalhe-02` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 17 | `espaco-lounge` | P2 | 1376×768 → mestra 1200×670 | aprovada · otimizada (640 + 1200) |
+
+Derivados: `public/images/og-cover.jpg` (1200×630, 71,4 KB, recorte da recepção) e `public/favicon.svg` (monograma “N”). Nenhuma imagem foi refeita; a cota não acabou (créditos: 50 antes e 50 depois).
 
 ## 8. Apêndice — imagem de teste da Fase 0 (fora do site)
 

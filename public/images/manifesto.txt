@@ -1,0 +1,38 @@
+Arquivos gerados por scripts/otimizar-imagens.mjs a partir de imagens-originais/.
+
+consulta-01-640.avif|.webp 640×857
+consulta-01-896.avif|.webp 896×1200
+consulta-02-640.avif|.webp 640×857
+consulta-02-896.avif|.webp 896×1200
+consulta-03-640.avif|.webp 640×857
+consulta-03-896.avif|.webp 896×1200
+consulta-04-640.avif|.webp 640×857
+consulta-04-896.avif|.webp 896×1200
+espaco-detalhe-01-640.avif|.webp 640×640
+espaco-detalhe-01-1024.avif|.webp 1024×1024
+espaco-detalhe-02-640.avif|.webp 640×857
+espaco-detalhe-02-896.avif|.webp 896×1200
+espaco-lounge-640.avif|.webp 640×357
+espaco-lounge-1200.avif|.webp 1200×670
+espaco-recepcao-640.avif|.webp 640×478
+espaco-recepcao-1200.avif|.webp 1200×896
+espaco-sala-640.avif|.webp 640×857
+espaco-sala-896.avif|.webp 896×1200
+hero-gota-fallback-640.avif|.webp 640×857
+hero-gota-fallback-896.avif|.webp 896×1200
+proc-bioestimuladores-640.avif|.webp 640×857
+proc-bioestimuladores-896.avif|.webp 896×1200
+proc-preenchimento-640.avif|.webp 640×857
+proc-preenchimento-896.avif|.webp 896×1200
+proc-skinbooster-640.avif|.webp 640×857
+proc-skinbooster-896.avif|.webp 896×1200
+proc-toxina-640.avif|.webp 640×857
+proc-toxina-896.avif|.webp 896×1200
+profissional-640.avif|.webp 640×857
+profissional-896.avif|.webp 896×1200
+sobre-01-640.avif|.webp 640×857
+sobre-01-896.avif|.webp 896×1200
+sobre-02-640.avif|.webp 640×478
+sobre-02-1200.avif|.webp 1200×896
+
+og-cover.jpg 1200×630
