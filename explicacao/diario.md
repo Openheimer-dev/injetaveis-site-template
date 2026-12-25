@@ -55,3 +55,40 @@ Registro feito na hora em que cada etapa acontece. Horários no fuso do computad
 - **Confirmação do modo sem gasto:** o próprio servidor avisa no stderr `[gflow] no-spend mode: generate tools not registered`, e a lista de ferramentas não inclui `gflow_generate_image` nem `gflow_generate_video`.
 - Não foi preciso reiniciar o OpenCode: a configuração foi aplicada ao vivo e o servidor apareceu nesta sessão.
 
+### 25/12/2026 00:13 — Imagem de teste pelo Flow (1 imagem)
+- **Comando:** `gflow image t2i "<prompt>" --model nano2 --aspect 1:1 -n 1 --out-file explicacao/teste-flow.png`.
+- **Imagem gerada:** frasco de vidro âmbar com conta-gotas sobre uma pedra de travertino bege, uma gota de sérum cristalina ao lado, luz lateral suave, fundo areia. Sem texto, sem logo, sem rótulo, sem mãos nem rostos. Aprovada na revisão visual.
+- **Prompt usado (teste):** "Fotografia editorial de natureza-morta minimalista: um frasco de vidro âmbar translúcido e uma gota de sérum cristalino sobre uma pedra de travertino bege, fundo em tom areia quente, luz suave de janela vindo da lateral, sombras delicadas, estética de clínica de estética premium, foco nítido no vidro, sem texto, sem logotipo, sem rótulo."
+- **Detalhe:** o `gflow` gravou o arquivo como `explicacao/teste-flow.jpg` (JPEG 1024×1024), mesmo com `--out-file …png`; o formato real é detectado pelo conteúdo. O `ls` de `.png` falhou por isso (erro de verificação, não da geração).
+- **Créditos:** antes 50, depois 50 (`gflow credits list`). A geração de imagem não consumiu créditos nesta conta.
+- **Pipeline validado:** driver do Playwright com Node do Nix + Chromium do Nix em modo headless + transporte direto do Flow.
+
+### 25/12/2026 00:15 — Repositório privado e primeiro commit
+- `git init -b main`, `.gitignore` criado (ignora `node_modules`, `dist`, `.env*`, perfis de navegador, cookies, sessões, tokens, logs, `storage-state`, `test-results` etc.).
+- Primeiro commit `46a5e69` — "chore: prepara projeto, diário e MCP do Flow (fase 0)" com `.gitignore`, `explicacao/diario.md`, `explicacao/teste-flow.jpg` e `scripts/gflow-mcp.sh`.
+- Repositório criado com `gh repo create injetaveis-site-template --private --source=. --remote=origin --push`.
+- **URL:** https://github.com/Openheimer-dev/injetaveis-site-template — visibilidade confirmada: `PRIVATE` (conta `Openheimer-dev`; o `gh` estava autenticado nessa conta, não em `MIGUEL487`).
+- **Fim da Fase 0.**
+
+## Fase 1 — Referências, direção criativa e plano de imagens
+
+### 25/12/2026 00:16 — Início da Fase 1: pesquisa de referências
+- Pesquisei referências de sites e identidades do setor (busca na web por estudos de caso de clínicas de estética injetável, premiações tipo Awwwards e pins do Pinterest sobre identidade visual de clínica de estética/med spa). Nenhum layout, texto ou imagem foi copiado: o material serviu para mapear o que o setor repete (bege + dourado + serifa + folha) e o que vale adaptar (disciplina de movimento, grade editorial, textura real).
+- Também conferi conteúdo de saúde para escrever com responsabilidade: materiais da Anvisa sobre preenchedores, literatura revisada sobre toxina botulínica, bioestimuladores e skinboosters, e as regras de publicidade médica do CFM (Resolução 2.336/2023 e Manual de Publicidade Médica) — sem promessa de resultado e sem antes/depois fora do formato educativo.
+- Referências principais anotadas: Odyssée (Nightjar), Vendôme Clinique, Aestheva Medical Aesthetics, SA Stavrakis Aesthetics, Bryhel Cosmetic Lab, Harem Clinic; pins do Pinterest "The Clinic — Skin. Health. Wellness." (Emmanate Creative), "Minimalist Branding for a Science-Driven Medical Aesthetics Brand", "Skin Rehab" e perfis de web design para med spa. A lista com o que foi aproveitado está em `docs/direcao.md`, seção 10.
+
+### 25/12/2026 00:18 — Direção criativa (`docs/direcao.md`)
+- Marca fictícia **Nácar** (madrepérola): "estética injetável, feita com escuta"; headline do hero "Feito para continuar sendo *você*.".
+- Paleta própria para fugir do clichê bege+dourado: osso `#F3EDE3`, papel `#FAF6EF`, areia `#E4D7C5`, argila `#D9B8A6`, vinho `#5A1F2A`, tinta `#1B1413`, champanhe `#C7A467` (só traço/brilho).
+- Tipografia: Instrument Serif (display e itálico) + Manrope variável (texto/interface), baixadas localmente via `@fontsource` (sem chamar o Google Fonts em produção).
+- Ordem das seções definida: cabeçalho fixo, hero, sobre, procedimentos (4 painéis), como funciona a consulta (4 cenas), profissional, galeria do espaço, perguntas frequentes, contato/agendamento e rodapé.
+- Coreografia: GSAP + ScrollTrigger + Lenis no mesmo ticker; Three.js só na gota perolada do hero com fallback de imagem; sequência "uau" no meio da página = travessia horizontal dos 4 procedimentos (pin + scrub que solta sozinho ao fim, sem sequestrar o scroll) e troca de cenas da consulta com sticky natural; `prefers-reduced-motion` desliga tudo; mobile sem WebGL/Lenis, com toque nativo e cartões empilhados.
+- Conteúdo de saúde: placeholders visíveis entre colchetes para nome, registro, cargo, bio, formação, cidade, contatos, horário, CNPJ e ano; avisos de avaliação individual e de resultado variável; sem antes/depois, depoimento, preço, prazo, número ou registro inventado.
+
+### 25/12/2026 00:19 — Plano de imagens (`docs/imagens.md`)
+- 17 imagens para gerar na Fase 2, todas com o mesmo sufixo de luz/cor/estilo (luz de janela pela esquerda, paleta osso/areia/travertino/âmbar com acento vinho, editorial, sem texto/logo/rótulo), cada uma com arquivo, seção, posição, proporção desktop/mobile, animação e prompt completo.
+- Prioridade P1 (essenciais): hero, sobre-01, procedimentos (4), profissional, espaco-sala e espaco-recepcao. P2: sobre-02, consulta (4), espaco-detalhe-01/02 e espaco-lounge.
+- Proporções mestras limitadas às suportadas pelo `nano2` no Flow (3:4, 4:3, 1:1, 16:9, 9:16) com recorte para o enquadramento do layout; originais em `imagens-originais/` (fora do git, adicionado ao `.gitignore`).
+- Checklist de revisão por imagem (texto acidental, mãos, rostos, seringa, anatomia/objetos, direção de arte, enquadramento, registro no diário) e fallback para placeholders se a cota acabar.
+- Nenhuma imagem de produção foi gerada ainda: a Fase 2 só começa após o "ok" do usuário ao plano.
+
