@@ -1,0 +1,308 @@
+/* ============ Hero ============ */
+.hero {
+  position: relative;
+  z-index: 1;
+  overflow: clip;
+  color: var(--tinta);
+  background:
+    radial-gradient(64% 56% at 80% 40%, color-mix(in srgb, var(--areia) 52%, transparent), transparent 72%),
+    var(--osso);
+}
+
+.hero__pin {
+  position: relative;
+}
+
+.hero__palco {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--header-h) + clamp(14px, 3.4vh, 44px));
+  padding-bottom: clamp(18px, 3vh, 34px);
+}
+
+.hero__luz {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 73% 47%, color-mix(in srgb, var(--papel) 94%, transparent), transparent 72%),
+    radial-gradient(28% 34% at 88% 74%, color-mix(in srgb, var(--argila) 42%, transparent), transparent 70%);
+  transform-origin: 72% 48%;
+  will-change: transform, opacity;
+}
+
+.hero__grade {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+}
+
+.hero__texto {
+  max-width: 640px;
+  padding-top: clamp(6px, 2vh, 22px);
+}
+
+.hero__kicker {
+  margin-bottom: clamp(16px, 2.6vh, 30px);
+}
+
+.hero__kicker-sep {
+  opacity: 0.45;
+}
+
+.hero__cidade {
+  color: color-mix(in srgb, var(--tinta) 66%, var(--osso));
+}
+
+.hero__titulo {
+  font-size: clamp(2.9rem, 12.4vw, 4.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.hero__paragrafo {
+  margin-top: clamp(18px, 2.8vh, 30px);
+  max-width: 33em;
+  font-size: clamp(1rem, 1.05vw, 1.13rem);
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--tinta) 78%, var(--osso));
+}
+
+.hero__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: clamp(22px, 3.2vh, 36px);
+}
+
+.hero__aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: clamp(18px, 2.8vh, 28px);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--tinta) 72%, var(--osso));
+}
+
+.hero__aviso-icone {
+  flex: none;
+  margin-top: 1px;
+  color: var(--vinho);
+}
+
+/* ---- Gota (fallback estático + cena WebGL) ---- */
+.hero__gota {
+  position: relative;
+  justify-self: end;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.hero__gota-palco {
+  position: relative;
+  height: min(42svh, 380px);
+  max-width: 100%;
+  aspect-ratio: 896 / 1200;
+  will-change: transform;
+}
+
+.hero__gota-sombra {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  width: 46%;
+  height: 9%;
+  transform: translateX(-46%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(27, 20, 19, 0.32), transparent);
+  filter: blur(7px);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+
+.hero__gota-fallback {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.8s ease;
+  -webkit-mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, #000 58%, transparent 100%);
+}
+
+.hero__gota-fallback img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hero__gota-cena {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.hero__gota-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.com-gota-3d .hero__gota-cena {
+  opacity: 1;
+}
+
+.com-gota-3d .hero__gota-fallback {
+  opacity: 0;
+}
+
+.com-gota-3d .hero__gota-sombra {
+  opacity: 1;
+}
+
+.hero__gota-legenda {
+  align-self: flex-end;
+}
+
+/* ---- Rodapé do hero ---- */
+.hero__rodape {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.hero__rodape-interno {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.hero__indicador {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 6px;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--tinta) 76%, var(--osso));
+}
+
+.hero__indicador-linha {
+  position: relative;
+  width: 1px;
+  height: 38px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tinta) 20%, transparent);
+}
+
+.hero__indicador-linha::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 46%;
+  background: var(--tinta);
+  animation: hero-fio 2.3s var(--ease-suave) infinite;
+}
+
+@keyframes hero-fio {
+  0% {
+    transform: translateY(-115%);
+  }
+  62%,
+  100% {
+    transform: translateY(235%);
+  }
+}
+
+.hero__assinatura {
+  display: none;
+  font-size: 0.72rem;
+  font-weight: 550;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: right;
+  color: color-mix(in srgb, var(--tinta) 62%, var(--osso));
+}
+
+/* "Feito para..." com palavras em linha; em telas muito estreitas deixa quebrar */
+.hero__titulo .linha {
+  display: block;
+}
+
+@media (min-width: 560px) {
+  .hero__gota-palco {
+    height: min(48svh, 460px);
+  }
+}
+
+/* ---- Desktop: colunas + cortina com pin ---- */
+@media (min-width: 900px) {
+  .hero__grade {
+    grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
+    align-items: center;
+    gap: clamp(24px, 4vw, 64px);
+  }
+
+  .hero__texto {
+    padding-top: 0;
+  }
+
+  .hero__titulo {
+    font-size: clamp(3.2rem, 4.4vw, 5.5rem);
+    line-height: 0.95;
+  }
+
+  .hero__gota {
+    margin-top: 0;
+    gap: 12px;
+  }
+
+  .hero__gota-palco {
+    height: min(62svh, 600px);
+    width: auto;
+  }
+
+  .hero__assinatura {
+    display: block;
+  }
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .hero__pin {
+    height: 200vh;
+    height: 200svh;
+  }
+
+  .hero__palco {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    min-height: 0;
+    overflow: clip;
+  }
+
+  .sobre.cortina {
+    margin-top: -100vh;
+    margin-top: -100svh;
+  }
+}

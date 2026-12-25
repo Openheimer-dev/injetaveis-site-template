@@ -1,0 +1,238 @@
+/* ============ Profissional ============ */
+.profissional {
+  position: relative;
+  background:
+    radial-gradient(46% 42% at 12% 44%, color-mix(in srgb, var(--areia) 58%, transparent), transparent 72%),
+    var(--osso);
+  color: var(--tinta);
+  overflow: clip;
+}
+
+.profissional__grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(48px, 8vw, 84px);
+  align-items: center;
+}
+
+/* ---- Retrato com bloco vinho e aspas ---- */
+.profissional__coluna-retrato {
+  width: 100%;
+  max-width: 520px;
+  min-width: 0;
+}
+
+.profissional__visual {
+  position: relative;
+  width: 100%;
+  padding-left: clamp(16px, 4vw, 28px);
+}
+
+.profissional__bloco {
+  position: absolute;
+  left: 0;
+  bottom: calc(clamp(14px, 2vw, 26px) * -1);
+  z-index: 0;
+  width: 56%;
+  height: 46%;
+  border-radius: clamp(16px, 2vw, 24px);
+  background: var(--vinho);
+  will-change: transform;
+}
+
+.profissional__figura {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+
+.profissional__moldura {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: clamp(18px, 2vw, 26px);
+}
+
+.profissional__legenda {
+  margin: clamp(38px, 4.4vw, 52px) 0 0 clamp(16px, 4vw, 28px);
+  font-size: 0.72rem;
+}
+
+.profissional__aspas {
+  position: absolute;
+  top: clamp(-34px, -2.4vw, -14px);
+  left: clamp(-8px, -0.4vw, 0px);
+  z-index: 2;
+  font-size: clamp(6rem, 10vw, 9.6rem);
+  line-height: 1;
+  color: var(--vinho);
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+
+/* ---- Conteúdo ---- */
+.profissional__conteudo {
+  min-width: 0;
+}
+
+.profissional__nome {
+  margin-top: clamp(14px, 1.8vw, 22px);
+  max-width: 13em;
+  font-size: clamp(2.4rem, 8.6vw, 3.8rem);
+  line-height: 0.95;
+  letter-spacing: -0.012em;
+}
+
+.profissional__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 22px;
+  margin-top: clamp(14px, 2vw, 20px);
+}
+
+.profissional__cargo {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: var(--vinho);
+}
+
+.profissional__registro {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--tinta) 72%, var(--osso));
+}
+
+.profissional__registro-rotulo {
+  font-size: 0.64rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.profissional__registro-valor {
+  font-weight: 650;
+  color: var(--tinta);
+}
+
+.profissional__bio {
+  max-width: 36em;
+  margin-top: clamp(18px, 2.6vw, 26px);
+  font-size: clamp(0.98rem, 1.08vw, 1.08rem);
+  line-height: 1.68;
+  color: color-mix(in srgb, var(--tinta) 82%, var(--osso));
+}
+
+.profissional__bio em {
+  font-style: italic;
+}
+
+.profissional__blocos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  margin-top: clamp(24px, 3.4vw, 36px);
+  padding-top: clamp(20px, 2.6vw, 28px);
+  border-top: 1px solid color-mix(in srgb, var(--tinta) 15%, transparent);
+}
+
+.profissional__bloco-rotulo {
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--vinho);
+}
+
+.profissional__lista,
+.profissional__abordagem {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--tinta) 80%, var(--osso));
+}
+
+.profissional__lista {
+  display: grid;
+  gap: 6px;
+}
+
+.profissional__lista li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.profissional__lista li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.78em;
+  width: 8px;
+  height: 1px;
+  background: var(--vinho);
+}
+
+.profissional__cta {
+  margin-top: clamp(26px, 3.4vw, 38px);
+}
+
+@media (min-width: 900px) {
+  .profissional__grade {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(44px, 6vw, 104px);
+  }
+
+  .profissional__coluna-retrato {
+    max-width: none;
+    justify-self: end;
+    margin-right: clamp(0px, 1.6vw, 24px);
+  }
+
+  .profissional__visual {
+    padding-left: clamp(24px, 3vw, 52px);
+  }
+
+  .profissional__legenda {
+    margin-left: clamp(24px, 3vw, 52px);
+  }
+
+  .profissional__nome {
+    max-width: 11.5em;
+    font-size: clamp(2.8rem, 4.5vw, 4.7rem);
+  }
+
+  .profissional__bio {
+    font-size: clamp(1rem, 1.06vw, 1.08rem);
+  }
+
+  .profissional__blocos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(20px, 2.4vw, 36px);
+  }
+}
+
+@media (min-width: 560px) and (max-width: 899px) {
+  .profissional__coluna-retrato {
+    max-width: 440px;
+    margin-inline: auto;
+  }
+
+  .profissional__conteudo {
+    max-width: 560px;
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .profissional__blocos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}

@@ -1,0 +1,397 @@
+/* ============ Como funciona a consulta ============ */
+.consulta {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(var(--raio-cortina) * -1);
+  border-radius: var(--raio-cortina) var(--raio-cortina) 0 0;
+  background:
+    radial-gradient(58% 56% at 90% 12%, color-mix(in srgb, var(--areia) 58%, transparent), transparent 72%),
+    var(--papel);
+  color: var(--tinta);
+  --foco: var(--vinho);
+}
+
+.consulta__titulo {
+  margin-top: 18px;
+  max-width: 12em;
+  line-height: 0.95;
+}
+
+.consulta__intro {
+  margin-top: 18px;
+  max-width: 34em;
+  font-size: clamp(0.98rem, 1.05vw, 1.08rem);
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--tinta) 76%, var(--papel));
+}
+
+/* ---- Variante desktop (só aparece com JS ativo e sem reduce) ---- */
+.consulta__desktop {
+  display: none;
+}
+
+/* ---- Variante empilhada (mobile, tablet, reduce e sem JS) ---- */
+.consulta__mobile {
+  padding-block: clamp(96px, 14vw, 148px) clamp(84px, 12vw, 136px);
+}
+
+.consulta__mobile .display {
+  font-size: clamp(2.5rem, 9.2vw, 4rem);
+}
+
+.consulta-m__lista {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(44px, 8vw, 72px);
+  margin-top: clamp(36px, 7vw, 64px);
+}
+
+.consulta-m__etapa {
+  position: relative;
+}
+
+.consulta-m__cabeca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.consulta-m__num {
+  font-family: var(--fonte-display);
+  font-style: italic;
+  font-size: 1.95rem;
+  line-height: 1;
+  color: var(--vinho);
+}
+
+.consulta-m__linha {
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--tinta) 18%, transparent);
+}
+
+.consulta-m__corpo {
+  min-width: 0;
+}
+
+.consulta-m__titulo {
+  font-size: clamp(2rem, 8.6vw, 2.9rem);
+  line-height: 1;
+}
+
+.consulta-m__texto {
+  max-width: 36em;
+  margin-top: 12px;
+  font-size: 0.98rem;
+  line-height: 1.62;
+  color: color-mix(in srgb, var(--tinta) 80%, var(--papel));
+}
+
+.consulta-m__pontos {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.consulta-m__pontos li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--tinta) 82%, var(--papel));
+}
+
+.consulta-m__pontos li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0.7em;
+  width: 9px;
+  height: 1px;
+  background: var(--vinho);
+}
+
+.consulta-m__figura {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: clamp(18px, 4vw, 26px) 0 0;
+}
+
+.consulta-m__moldura {
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 4 / 5;
+  border-radius: clamp(14px, 3vw, 20px);
+}
+
+/* Tablet: texto e imagem lado a lado em cada etapa */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .consulta-m__corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+    column-gap: clamp(24px, 4vw, 44px);
+    align-items: start;
+  }
+
+  .consulta-m__titulo {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .consulta-m__texto {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .consulta-m__pontos {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .consulta-m__figura {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    justify-self: end;
+    width: 100%;
+    max-width: 360px;
+    margin-top: 0;
+  }
+}
+
+/* ---- Desktop: palco sticky + troca de cenas com ScrollTrigger ---- */
+@media (min-width: 1024px) {
+  .com-movimento .consulta__desktop {
+    display: block;
+    height: 400vh;
+    height: 400svh;
+  }
+
+  .com-movimento .consulta__mobile {
+    display: none;
+  }
+
+  .com-movimento .consulta__palco {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: stretch;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    padding-top: calc(var(--header-h) + clamp(10px, 2.2vh, 26px));
+    padding-bottom: clamp(16px, 3vh, 34px);
+  }
+
+  .com-movimento .consulta__grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+    column-gap: clamp(32px, 4vw, 72px);
+    align-items: center;
+    height: 100%;
+  }
+
+  .com-movimento .consulta__esquerda {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    padding-block: clamp(4px, 1.4vh, 16px);
+  }
+
+  .com-movimento .consulta__titulo {
+    margin-top: clamp(12px, 2vh, 22px);
+    max-width: 11em;
+    font-size: clamp(2.5rem, 4vw, 4.6rem);
+  }
+
+  .com-movimento .consulta__intro {
+    margin-top: clamp(8px, 1.4vh, 16px);
+    font-size: clamp(0.94rem, 1vw, 1.04rem);
+    line-height: 1.55;
+  }
+
+  .com-movimento .consulta__palco-textos {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin-top: clamp(14px, 2.4vh, 28px);
+  }
+
+  .com-movimento .consulta__etapa {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: clamp(2px, 1vh, 10px);
+  }
+
+  .com-movimento .consulta__etapa-num {
+    font-family: var(--fonte-display);
+    font-style: italic;
+    font-size: clamp(1.45rem, 1.9vw, 1.95rem);
+    line-height: 1;
+    color: var(--vinho);
+  }
+
+  .com-movimento .consulta__etapa-titulo {
+    margin-top: clamp(6px, 1vh, 12px);
+    font-size: clamp(1.9rem, 2.9vw, 3.1rem);
+    line-height: 1;
+  }
+
+  .com-movimento .consulta__etapa-texto {
+    max-width: 33em;
+    margin-top: clamp(10px, 1.6vh, 16px);
+    font-size: clamp(0.92rem, 1.02vw, 1.04rem);
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--tinta) 78%, var(--papel));
+  }
+
+  .com-movimento .consulta__etapa-pontos {
+    display: grid;
+    gap: 6px;
+    margin-top: clamp(12px, 1.8vh, 18px);
+  }
+
+  .com-movimento .consulta__etapa-pontos li {
+    position: relative;
+    padding-left: 20px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--tinta) 82%, var(--papel));
+  }
+
+  .com-movimento .consulta__etapa-pontos li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.7em;
+    width: 10px;
+    height: 1px;
+    background: var(--vinho);
+  }
+
+  .com-movimento .consulta__trilha {
+    position: relative;
+    margin-top: clamp(16px, 2.4vh, 28px);
+    padding-top: 6px;
+  }
+
+  .com-movimento .consulta__trilha-base,
+  .com-movimento .consulta__trilha-fill {
+    position: absolute;
+    top: 10px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    z-index: 0;
+  }
+
+  .com-movimento .consulta__trilha-base {
+    background: color-mix(in srgb, var(--tinta) 18%, transparent);
+  }
+
+  .com-movimento .consulta__trilha-fill {
+    right: auto;
+    width: 100%;
+    background: var(--vinho);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  .com-movimento .consulta__nos {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .com-movimento .consulta__no {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 14px;
+    position: relative;
+    min-width: 0;
+  }
+
+  .com-movimento .consulta__no-bola {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--papel);
+    border: 1px solid color-mix(in srgb, var(--tinta) 38%, transparent);
+    transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.35s var(--ease-out);
+  }
+
+  .com-movimento .consulta__no.ativo .consulta__no-bola {
+    background: var(--vinho);
+    border-color: var(--vinho);
+    transform: scale(1.3);
+  }
+
+  .com-movimento .consulta__no-num {
+    font-family: var(--fonte-display);
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1;
+    color: color-mix(in srgb, var(--tinta) 52%, var(--papel));
+    transition: color 0.35s ease;
+  }
+
+  .com-movimento .consulta__no.ativo .consulta__no-num {
+    color: var(--vinho);
+  }
+
+  .com-movimento .consulta__no-titulo {
+    font-size: 0.66rem;
+    font-weight: 650;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--tinta) 56%, var(--papel));
+    transition: color 0.35s ease;
+  }
+
+  .com-movimento .consulta__no.ativo .consulta__no-titulo {
+    color: var(--tinta);
+  }
+
+  .com-movimento .consulta__direita {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(10px, 1.8vh, 18px);
+    height: 100%;
+    min-width: 0;
+  }
+
+  .com-movimento .consulta__palco-imgs {
+    position: relative;
+    height: min(66svh, 640px);
+    max-height: 100%;
+    max-width: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: clamp(16px, 1.6vw, 24px);
+  }
+
+  .com-movimento .consulta__img {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--areia);
+  }
+
+  .com-movimento .consulta__legenda {
+    justify-content: flex-end;
+    max-width: 100%;
+    text-align: right;
+  }
+}

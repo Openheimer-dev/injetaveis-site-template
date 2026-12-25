@@ -1,0 +1,31 @@
+/* Tokens de design. As cores também são injetadas a partir de src/config.js
+   (config.cores) em tempo de execução; estes valores são só o espelho padrão. */
+:root {
+  --osso: #F3EDE3;
+  --papel: #FAF6EF;
+  --areia: #E4D7C5;
+  --argila: #D9B8A6;
+  --vinho: #5A1F2A;
+  --tinta: #1B1413;
+  --champanhe: #C7A467;
+
+  --fonte-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --fonte-texto: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --container: 1440px;
+  --margem: clamp(20px, 5vw, 80px);
+  --header-h: 78px;
+  --raio-cortina: clamp(28px, 4.2vw, 56px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-suave: cubic-bezier(0.33, 1, 0.68, 1);
+
+  --foco-claro: var(--vinho);
+  --foco-escuro: var(--osso);
+  --transicao-ui: 0.45s var(--ease-out);
+}
+
+@media (max-width: 899px) {
+  :root {
+    --header-h: 64px;
+  }
+}

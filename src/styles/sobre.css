@@ -1,0 +1,155 @@
+/* ============ Sobre (seção escura que sobe por cima do hero) ============ */
+.sobre {
+  background:
+    radial-gradient(78% 62% at 88% 0%, color-mix(in srgb, var(--vinho) 44%, var(--tinta)) 0%, transparent 68%),
+    var(--tinta);
+  color: var(--osso);
+  overflow: clip;
+  padding-bottom: clamp(96px, 12vw, 190px);
+}
+
+.sobre__marca-fundo {
+  position: absolute;
+  right: -0.06em;
+  bottom: -0.14em;
+  z-index: 0;
+  font-size: clamp(9rem, 27vw, 30rem);
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--osso) 11%, transparent);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+
+.sobre__grade {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(44px, 7vw, 88px);
+}
+
+.sobre__conteudo .display {
+  margin-top: 20px;
+  font-size: clamp(2.6rem, 5.4vw, 5.4rem);
+  max-width: 12em;
+}
+
+.sobre__textos {
+  display: grid;
+  gap: 18px;
+  margin-top: clamp(24px, 3vw, 38px);
+}
+
+.sobre__paragrafo {
+  font-size: clamp(0.98rem, 1.05vw, 1.08rem);
+  max-width: 35em;
+}
+
+.sobre__principios {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: clamp(28px, 4vw, 52px);
+}
+
+.sobre__principio {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 6px;
+  align-items: baseline;
+  padding: 18px 0 20px;
+  border-top: 1px solid color-mix(in srgb, var(--osso) 20%, transparent);
+}
+
+.sobre__principio:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--osso) 20%, transparent);
+}
+
+.sobre__principio-num {
+  font-family: var(--fonte-display);
+  font-style: italic;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--champanhe);
+}
+
+.sobre__principio-titulo {
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+
+.sobre__principio-texto {
+  grid-column: 2;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--osso) 78%, var(--tinta));
+  max-width: 30em;
+}
+
+@media (min-width: 560px) {
+  .sobre__principios {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(20px, 3vw, 44px);
+  }
+}
+
+/* ---- Composição das imagens ---- */
+.sobre__coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.sobre__visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 5.92;
+}
+
+.sobre__figura {
+  position: absolute;
+}
+
+.sobre__figura--principal {
+  top: 0;
+  right: 0;
+  width: 72%;
+  aspect-ratio: 3 / 4;
+  border-radius: clamp(18px, 2vw, 26px);
+}
+
+.sobre__figura--secundaria {
+  left: 0;
+  bottom: 10%;
+  width: 48%;
+  aspect-ratio: 4 / 3;
+  border-radius: clamp(14px, 1.5vw, 20px);
+  border: clamp(5px, 0.6vw, 8px) solid var(--tinta);
+  box-shadow: 0 28px 54px -20px rgba(0, 0, 0, 0.55);
+  z-index: 1;
+}
+
+.sobre__legendas {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (min-width: 900px) {
+  .sobre__grade {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    align-items: center;
+    gap: clamp(44px, 5vw, 96px);
+  }
+
+  .sobre__coluna {
+    gap: 22px;
+  }
+}

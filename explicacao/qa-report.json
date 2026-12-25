@@ -1,0 +1,1181 @@
+{
+  "executadoEm": "2026-12-25T04:38:39.401Z",
+  "url": "http://127.0.0.1:4173/",
+  "viewports": {
+    "desktop-1920": {
+      "nome": "desktop-1920",
+      "tamanho": "1920x1080",
+      "estadoInicial": {
+        "noJs": false,
+        "comMovimento": true,
+        "gota3d": true,
+        "canvasGota": true,
+        "alturaDoc": 20391,
+        "overflowInicial": 0,
+        "headerAltura": "78px"
+      },
+      "skipLink": {
+        "foco": "pular-link",
+        "texto": "Pular para o conteúdo",
+        "depoisEnter": {
+          "hash": "#conteudo",
+          "focoDentroDoMain": true,
+          "foco": "MAIN."
+        }
+      },
+      "cabecalhoAoDescer": {
+        "y": 1620,
+        "oculto": true,
+        "rolado": true
+      },
+      "cabecalhoAoSubir": {
+        "y": 648,
+        "oculto": false,
+        "rolado": true
+      },
+      "fimDescida": {
+        "y": 19311,
+        "max": 19311,
+        "chegouAoFim": true
+      },
+      "fimSubida": {
+        "y": 0
+      },
+      "overflow": {
+        "descida": [],
+        "subida": []
+      },
+      "ancoras": {
+        "hrefs": [
+          "#sobre",
+          "#procedimentos",
+          "#consulta",
+          "#profissional",
+          "#espaco",
+          "#duvidas",
+          "#contato",
+          "#topo"
+        ],
+        "faltando": []
+      },
+      "ancoraClicada": {
+        "hash": "#duvidas",
+        "alvoTopo": 0,
+        "focoDentro": true,
+        "foco": "DIV."
+      },
+      "faq": {
+        "inicial": {
+          "primeiroAberto": "true"
+        },
+        "aposAbrirSegundo": [
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "true",
+            "aria": "true",
+            "painelOculto": false,
+            "alturaPainel": 189
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          }
+        ],
+        "aposEnterNoTerceiro": [
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "true",
+            "aria": "true",
+            "painelOculto": false,
+            "alturaPainel": 109
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          }
+        ]
+      },
+      "lightbox": {
+        "abriu": {
+          "open": true,
+          "bodyClass": true,
+          "focoNoDialogo": true,
+          "contador": "01 / 05"
+        },
+        "imagem": {
+          "carregada": true,
+          "src": "espaco-recepcao-1200.webp",
+          "alt": "Recepção de clínica de estética com balcão curvo e",
+          "titulo": "Recepção",
+          "travouScroll": "hidden"
+        },
+        "aposProxima": {
+          "contador": "02 / 05",
+          "titulo": "Detalhes que acalmam",
+          "src": "espaco-detalhe-01-1024.webp"
+        },
+        "aposEsc": {
+          "open": false,
+          "bodyClass": false,
+          "focoDevolvido": true,
+          "overflowBody": "clip visible"
+        },
+        "aposCliqueFora": {
+          "open": false,
+          "bodyClass": false
+        }
+      },
+      "procedimentos": {
+        "top": 2225.953125,
+        "pin": true,
+        "altura": 7608,
+        "viewportH": 1080,
+        "slidesVisiveis": 5,
+        "estadoNoPin": {
+          "y": 3858,
+          "atual": "01 — Toxina botulínica",
+          "contagem": "01 / 04",
+          "temaBarra": "osso",
+          "visivelBarra": true,
+          "corBarra": "rgb(27, 20, 19)",
+          "capaOpacity": "0.2"
+        },
+        "estadoNoPin2": {
+          "atual": "03 — Bioestimuladores",
+          "contagem": "03 / 04",
+          "temaBarra": "vinho",
+          "corBarra": "rgb(243, 237, 227)"
+        }
+      },
+      "consulta": {
+        "desktopDisplay": "block",
+        "mobileDisplay": "none",
+        "desktopTop": 9777.953125,
+        "desktopAltura": 4320,
+        "mobileTop": 7122,
+        "estado": {
+          "etapaVisivel": 1,
+          "nodeAtivo": 1,
+          "fill": "matrix(0.6167, 0, 0, 1, 0, 0)"
+        }
+      },
+      "galeria": {
+        "rolavel": false,
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "imagensGaleria": [
+          {
+            "ok": true,
+            "src": "espaco-recepcao-1200.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-detalhe-01-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-sala-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-detalhe-02-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-lounge-1200.avif"
+          }
+        ]
+      },
+      "imagens": {
+        "total": 17,
+        "quebradas": []
+      },
+      "contraste": [],
+      "alvosPequenos": [],
+      "console": {
+        "erros": [],
+        "avisos": [],
+        "pageErrors": [],
+        "requisicoesFalhas": []
+      }
+    },
+    "desktop-1366": {
+      "nome": "desktop-1366",
+      "tamanho": "1366x768",
+      "estadoInicial": {
+        "noJs": false,
+        "comMovimento": true,
+        "gota3d": true,
+        "canvasGota": true,
+        "alturaDoc": 16261,
+        "overflowInicial": 0,
+        "headerAltura": "78px"
+      },
+      "skipLink": {
+        "foco": "pular-link",
+        "texto": "Pular para o conteúdo",
+        "depoisEnter": {
+          "hash": "#conteudo",
+          "focoDentroDoMain": true,
+          "foco": "MAIN."
+        }
+      },
+      "cabecalhoAoDescer": {
+        "y": 1152,
+        "oculto": true,
+        "rolado": true
+      },
+      "cabecalhoAoSubir": {
+        "y": 462,
+        "oculto": false,
+        "rolado": true
+      },
+      "fimDescida": {
+        "y": 15493,
+        "max": 15493,
+        "chegouAoFim": true
+      },
+      "fimSubida": {
+        "y": 0
+      },
+      "overflow": {
+        "descida": [],
+        "subida": []
+      },
+      "ancoras": {
+        "hrefs": [
+          "#sobre",
+          "#procedimentos",
+          "#consulta",
+          "#profissional",
+          "#espaco",
+          "#duvidas",
+          "#contato",
+          "#topo"
+        ],
+        "faltando": []
+      },
+      "ancoraClicada": {
+        "hash": "#duvidas",
+        "alvoTopo": 0,
+        "focoDentro": true,
+        "foco": "DIV."
+      },
+      "faq": {
+        "inicial": {
+          "primeiroAberto": "true"
+        },
+        "aposAbrirSegundo": [
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "true",
+            "aria": "true",
+            "painelOculto": false,
+            "alturaPainel": 176
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          }
+        ],
+        "aposEnterNoTerceiro": [
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "true",
+            "aria": "true",
+            "painelOculto": false,
+            "alturaPainel": 102
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          }
+        ]
+      },
+      "lightbox": {
+        "abriu": {
+          "open": true,
+          "bodyClass": true,
+          "focoNoDialogo": true,
+          "contador": "01 / 05"
+        },
+        "imagem": {
+          "carregada": true,
+          "src": "espaco-recepcao-1200.webp",
+          "alt": "Recepção de clínica de estética com balcão curvo e",
+          "titulo": "Recepção",
+          "travouScroll": "hidden"
+        },
+        "aposProxima": {
+          "contador": "02 / 05",
+          "titulo": "Detalhes que acalmam",
+          "src": "espaco-detalhe-01-1024.webp"
+        },
+        "aposEsc": {
+          "open": false,
+          "bodyClass": false,
+          "focoDevolvido": true,
+          "overflowBody": "clip visible"
+        },
+        "aposCliqueFora": {
+          "open": false,
+          "bodyClass": false
+        }
+      },
+      "procedimentos": {
+        "top": 1828.171875,
+        "pin": true,
+        "altura": 5412,
+        "viewportH": 768,
+        "slidesVisiveis": 5,
+        "estadoNoPin": {
+          "y": 2989,
+          "atual": "01 — Toxina botulínica",
+          "contagem": "01 / 04",
+          "temaBarra": "osso",
+          "visivelBarra": true,
+          "corBarra": "rgb(27, 20, 19)",
+          "capaOpacity": "0.2"
+        },
+        "estadoNoPin2": {
+          "atual": "03 — Bioestimuladores",
+          "contagem": "03 / 04",
+          "temaBarra": "vinho",
+          "corBarra": "rgb(243, 237, 227)"
+        }
+      },
+      "consulta": {
+        "desktopDisplay": "block",
+        "mobileDisplay": "none",
+        "desktopTop": 7184.171875,
+        "desktopAltura": 3072,
+        "mobileTop": 5311,
+        "estado": {
+          "etapaVisivel": 1,
+          "nodeAtivo": 1,
+          "fill": "matrix(0.6169, 0, 0, 1, 0, 0)"
+        }
+      },
+      "galeria": {
+        "rolavel": false,
+        "scrollWidth": 1229,
+        "clientWidth": 1229,
+        "imagensGaleria": [
+          {
+            "ok": true,
+            "src": "espaco-recepcao-1200.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-detalhe-01-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-sala-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-detalhe-02-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-lounge-1200.avif"
+          }
+        ]
+      },
+      "imagens": {
+        "total": 17,
+        "quebradas": []
+      },
+      "contraste": [],
+      "alvosPequenos": [],
+      "console": {
+        "erros": [],
+        "avisos": [],
+        "pageErrors": [],
+        "requisicoesFalhas": []
+      }
+    },
+    "tablet-820": {
+      "nome": "tablet-820",
+      "tamanho": "820x1180",
+      "estadoInicial": {
+        "noJs": false,
+        "comMovimento": true,
+        "gota3d": false,
+        "canvasGota": false,
+        "alturaDoc": 16664,
+        "overflowInicial": 0,
+        "headerAltura": "64px"
+      },
+      "skipLink": {
+        "foco": "pular-link",
+        "texto": "Pular para o conteúdo",
+        "depoisEnter": {
+          "hash": "#conteudo",
+          "focoDentroDoMain": true,
+          "foco": "MAIN."
+        }
+      },
+      "fimDescida": {
+        "y": 15484,
+        "max": 15484,
+        "chegouAoFim": true
+      },
+      "fimSubida": {
+        "y": 0
+      },
+      "overflow": {
+        "descida": [],
+        "subida": []
+      },
+      "ancoras": {
+        "hrefs": [
+          "#sobre",
+          "#procedimentos",
+          "#consulta",
+          "#profissional",
+          "#espaco",
+          "#duvidas",
+          "#contato",
+          "#topo"
+        ],
+        "faltando": []
+      },
+      "faq": {
+        "inicial": {
+          "primeiroAberto": "true"
+        },
+        "aposAbrirSegundo": [
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "true",
+            "aria": "true",
+            "painelOculto": false,
+            "alturaPainel": 168
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          }
+        ],
+        "aposEnterNoTerceiro": [
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "true",
+            "aria": "true",
+            "painelOculto": false,
+            "alturaPainel": 94
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          }
+        ]
+      },
+      "lightbox": {
+        "abriu": {
+          "open": true,
+          "bodyClass": true,
+          "focoNoDialogo": true,
+          "contador": "01 / 05"
+        },
+        "imagem": {
+          "carregada": true,
+          "src": "espaco-recepcao-1200.webp",
+          "alt": "Recepção de clínica de estética com balcão curvo e",
+          "titulo": "Recepção",
+          "travouScroll": "hidden"
+        },
+        "aposProxima": {
+          "contador": "02 / 05",
+          "titulo": "Detalhes que acalmam",
+          "src": "espaco-detalhe-01-1024.webp"
+        },
+        "aposEsc": {
+          "open": false,
+          "bodyClass": false,
+          "focoDevolvido": true,
+          "overflowBody": "clip visible"
+        },
+        "aposCliqueFora": {
+          "open": false,
+          "bodyClass": false
+        }
+      },
+      "menuMobile": {
+        "abriu": {
+          "aria": "true",
+          "menuAberto": true,
+          "inert": false,
+          "bodyTravado": "hidden",
+          "focoNoMenu": true,
+          "larguraMenu": 820
+        },
+        "aposEsc": {
+          "aria": "false",
+          "menuAberto": false,
+          "inert": true,
+          "focoDevolvido": true
+        },
+        "aposLink": {
+          "hash": "#duvidas",
+          "menuAberto": false,
+          "aria": "false",
+          "alvoTopo": 0,
+          "bodyOverflow": "clip visible",
+          "focoDentro": true
+        }
+      },
+      "procedimentos": {
+        "top": 2934.984375,
+        "pin": false,
+        "altura": 6051.609375,
+        "viewportH": 6051.609375,
+        "slidesVisiveis": 5,
+        "estadoEmpilhado": {
+          "atual": "01 — Toxina botulínica",
+          "corBarra": "rgb(27, 20, 19)",
+          "slidesVisiveis": 5
+        }
+      },
+      "consulta": {
+        "desktopDisplay": "none",
+        "mobileDisplay": "block",
+        "desktopTop": 3531,
+        "desktopAltura": 0,
+        "mobileTop": 8952.15625
+      },
+      "galeria": {
+        "rolavel": true,
+        "scrollWidth": 1838,
+        "clientWidth": 820,
+        "imagensGaleria": [
+          {
+            "ok": true,
+            "src": "espaco-recepcao-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-detalhe-01-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-sala-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-detalhe-02-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-lounge-1200.avif"
+          }
+        ]
+      },
+      "imagens": {
+        "total": 17,
+        "quebradas": []
+      },
+      "contraste": [],
+      "alvosPequenos": [],
+      "console": {
+        "erros": [],
+        "avisos": [],
+        "pageErrors": [],
+        "requisicoesFalhas": []
+      }
+    },
+    "mobile-390": {
+      "nome": "mobile-390",
+      "tamanho": "390x844",
+      "estadoInicial": {
+        "noJs": false,
+        "comMovimento": true,
+        "gota3d": false,
+        "canvasGota": false,
+        "alturaDoc": 17126,
+        "overflowInicial": 0,
+        "headerAltura": "64px"
+      },
+      "skipLink": {
+        "foco": "pular-link",
+        "texto": "Pular para o conteúdo",
+        "depoisEnter": {
+          "hash": "#conteudo",
+          "focoDentroDoMain": true,
+          "foco": "MAIN."
+        }
+      },
+      "fimDescida": {
+        "y": 16282,
+        "max": 16282,
+        "chegouAoFim": true
+      },
+      "fimSubida": {
+        "y": 0
+      },
+      "overflow": {
+        "descida": [],
+        "subida": []
+      },
+      "ancoras": {
+        "hrefs": [
+          "#sobre",
+          "#procedimentos",
+          "#consulta",
+          "#profissional",
+          "#espaco",
+          "#duvidas",
+          "#contato",
+          "#topo"
+        ],
+        "faltando": []
+      },
+      "faq": {
+        "inicial": {
+          "primeiroAberto": "true"
+        },
+        "aposAbrirSegundo": [
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "true",
+            "aria": "true",
+            "painelOculto": false,
+            "alturaPainel": 317
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          }
+        ],
+        "aposEnterNoTerceiro": [
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "true",
+            "aria": "true",
+            "painelOculto": false,
+            "alturaPainel": 193
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          }
+        ]
+      },
+      "lightbox": {
+        "abriu": {
+          "open": true,
+          "bodyClass": true,
+          "focoNoDialogo": true,
+          "contador": "01 / 05"
+        },
+        "imagem": {
+          "carregada": true,
+          "src": "espaco-recepcao-640.webp",
+          "alt": "Recepção de clínica de estética com balcão curvo e",
+          "titulo": "Recepção",
+          "travouScroll": "hidden"
+        },
+        "aposProxima": {
+          "contador": "02 / 05",
+          "titulo": "Detalhes que acalmam",
+          "src": "espaco-detalhe-01-640.webp"
+        },
+        "aposEsc": {
+          "open": false,
+          "bodyClass": false,
+          "focoDevolvido": true,
+          "overflowBody": "clip visible"
+        },
+        "aposCliqueFora": {
+          "open": false,
+          "bodyClass": false
+        }
+      },
+      "menuMobile": {
+        "abriu": {
+          "aria": "true",
+          "menuAberto": true,
+          "inert": false,
+          "bodyTravado": "hidden",
+          "focoNoMenu": true,
+          "larguraMenu": 390
+        },
+        "aposEsc": {
+          "aria": "false",
+          "menuAberto": false,
+          "inert": true,
+          "focoDevolvido": true
+        },
+        "aposLink": {
+          "hash": "#duvidas",
+          "menuAberto": false,
+          "aria": "false",
+          "alvoTopo": 0,
+          "bodyOverflow": "clip visible",
+          "focoDentro": true
+        }
+      },
+      "procedimentos": {
+        "top": 2651.046875,
+        "pin": false,
+        "altura": 5539.09375,
+        "viewportH": 5539.09375,
+        "slidesVisiveis": 5,
+        "estadoEmpilhado": {
+          "atual": "01 — Toxina botulínica",
+          "corBarra": "rgb(27, 20, 19)",
+          "slidesVisiveis": 5
+        }
+      },
+      "consulta": {
+        "desktopDisplay": "none",
+        "mobileDisplay": "block",
+        "desktopTop": 3136,
+        "desktopAltura": 0,
+        "mobileTop": 8162.140625
+      },
+      "galeria": {
+        "rolavel": true,
+        "scrollWidth": 1617,
+        "clientWidth": 390,
+        "imagensGaleria": [
+          {
+            "ok": true,
+            "src": "espaco-recepcao-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-detalhe-01-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-sala-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-detalhe-02-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-lounge-640.avif"
+          }
+        ]
+      },
+      "imagens": {
+        "total": 17,
+        "quebradas": []
+      },
+      "contraste": [],
+      "alvosPequenos": [],
+      "console": {
+        "erros": [],
+        "avisos": [],
+        "pageErrors": [],
+        "requisicoesFalhas": []
+      }
+    },
+    "mobile-360": {
+      "nome": "mobile-360",
+      "tamanho": "360x800",
+      "estadoInicial": {
+        "noJs": false,
+        "comMovimento": true,
+        "gota3d": false,
+        "canvasGota": false,
+        "alturaDoc": 17005,
+        "overflowInicial": 0,
+        "headerAltura": "64px"
+      },
+      "skipLink": {
+        "foco": "pular-link",
+        "texto": "Pular para o conteúdo",
+        "depoisEnter": {
+          "hash": "#conteudo",
+          "focoDentroDoMain": true,
+          "foco": "MAIN."
+        }
+      },
+      "fimDescida": {
+        "y": 16205,
+        "max": 16205,
+        "chegouAoFim": true
+      },
+      "fimSubida": {
+        "y": 0
+      },
+      "overflow": {
+        "descida": [],
+        "subida": []
+      },
+      "ancoras": {
+        "hrefs": [
+          "#sobre",
+          "#procedimentos",
+          "#consulta",
+          "#profissional",
+          "#espaco",
+          "#duvidas",
+          "#contato",
+          "#topo"
+        ],
+        "faltando": []
+      },
+      "faq": {
+        "inicial": {
+          "primeiroAberto": "true"
+        },
+        "aposAbrirSegundo": [
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "true",
+            "aria": "true",
+            "painelOculto": false,
+            "alturaPainel": 341
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          }
+        ],
+        "aposEnterNoTerceiro": [
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          },
+          {
+            "aberto": "true",
+            "aria": "true",
+            "painelOculto": false,
+            "alturaPainel": 218
+          },
+          {
+            "aberto": "false",
+            "aria": "false",
+            "painelOculto": true,
+            "alturaPainel": 0
+          }
+        ]
+      },
+      "lightbox": {
+        "abriu": {
+          "open": true,
+          "bodyClass": true,
+          "focoNoDialogo": true,
+          "contador": "01 / 05"
+        },
+        "imagem": {
+          "carregada": true,
+          "src": "espaco-recepcao-640.webp",
+          "alt": "Recepção de clínica de estética com balcão curvo e",
+          "titulo": "Recepção",
+          "travouScroll": "hidden"
+        },
+        "aposProxima": {
+          "contador": "02 / 05",
+          "titulo": "Detalhes que acalmam",
+          "src": "espaco-detalhe-01-640.webp"
+        },
+        "aposEsc": {
+          "open": false,
+          "bodyClass": false,
+          "focoDevolvido": true,
+          "overflowBody": "clip visible"
+        },
+        "aposCliqueFora": {
+          "open": false,
+          "bodyClass": false
+        }
+      },
+      "menuMobile": {
+        "abriu": {
+          "aria": "true",
+          "menuAberto": true,
+          "inert": false,
+          "bodyTravado": "hidden",
+          "focoNoMenu": true,
+          "larguraMenu": 360
+        },
+        "aposEsc": {
+          "aria": "false",
+          "menuAberto": false,
+          "inert": true,
+          "focoDevolvido": true
+        },
+        "aposLink": {
+          "hash": "#duvidas",
+          "menuAberto": false,
+          "aria": "false",
+          "alvoTopo": 0,
+          "bodyOverflow": "clip visible",
+          "focoDentro": true
+        }
+      },
+      "procedimentos": {
+        "top": 2610.046875,
+        "pin": false,
+        "altura": 5482.578125,
+        "viewportH": 5482.578125,
+        "slidesVisiveis": 5,
+        "estadoEmpilhado": {
+          "atual": "01 — Toxina botulínica",
+          "corBarra": "rgb(27, 20, 19)",
+          "slidesVisiveis": 5
+        }
+      },
+      "consulta": {
+        "desktopDisplay": "none",
+        "mobileDisplay": "block",
+        "desktopTop": 3136,
+        "desktopAltura": 0,
+        "mobileTop": 8064.625
+      },
+      "galeria": {
+        "rolavel": true,
+        "scrollWidth": 1500,
+        "clientWidth": 360,
+        "imagensGaleria": [
+          {
+            "ok": true,
+            "src": "espaco-recepcao-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-detalhe-01-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-sala-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-detalhe-02-640.avif"
+          },
+          {
+            "ok": true,
+            "src": "espaco-lounge-640.avif"
+          }
+        ]
+      },
+      "imagens": {
+        "total": 17,
+        "quebradas": []
+      },
+      "contraste": [],
+      "alvosPequenos": [],
+      "console": {
+        "erros": [],
+        "avisos": [],
+        "pageErrors": [],
+        "requisicoesFalhas": []
+      }
+    }
+  },
+  "reduced": {
+    "reduced-1366": {
+      "estado": {
+        "comMovimento": false,
+        "gota3d": false,
+        "pinSpacer": false,
+        "consultaDesktop": "none",
+        "consultaMobile": "block",
+        "heroPin": "block",
+        "transformPalavra": "none",
+        "opacityPalavra": "1",
+        "animacoesCss": [],
+        "menuVisivel": false,
+        "docH": 18101
+      },
+      "faq": [
+        {
+          "aberto": "false",
+          "oculto": true,
+          "altura": 0
+        },
+        {
+          "aberto": "true",
+          "oculto": false,
+          "altura": 176
+        },
+        {
+          "aberto": "false",
+          "oculto": true,
+          "altura": 0
+        }
+      ],
+      "imagens": {
+        "total": 17,
+        "quebradas": []
+      },
+      "overflow": [],
+      "contraste": [],
+      "erros": []
+    },
+    "reduced-390": {
+      "estado": {
+        "comMovimento": false,
+        "gota3d": false,
+        "pinSpacer": false,
+        "consultaDesktop": "none",
+        "consultaMobile": "block",
+        "heroPin": "block",
+        "transformPalavra": "none",
+        "opacityPalavra": "1",
+        "animacoesCss": [],
+        "menuVisivel": true,
+        "docH": 18442
+      },
+      "faq": [
+        {
+          "aberto": "false",
+          "oculto": true,
+          "altura": 0
+        },
+        {
+          "aberto": "true",
+          "oculto": false,
+          "altura": 317
+        },
+        {
+          "aberto": "false",
+          "oculto": true,
+          "altura": 0
+        }
+      ],
+      "imagens": {
+        "total": 17,
+        "quebradas": []
+      },
+      "overflow": [],
+      "contraste": [],
+      "erros": []
+    }
+  },
+  "semJs": {
+    "avisoVisivel": true,
+    "textoAviso": "Este site monta as seções a partir de um arquivo de configuração usando JavaScript. Ative o JavaScript no navegador para ver o conteúdo comp",
+    "secoesMontadas": 0
+  },
+  "resumo": {
+    "viewports": {
+      "desktop-1920": {
+        "problemas": [],
+        "totalProblemas": 0
+      },
+      "desktop-1366": {
+        "problemas": [],
+        "totalProblemas": 0
+      },
+      "tablet-820": {
+        "problemas": [],
+        "totalProblemas": 0
+      },
+      "mobile-390": {
+        "problemas": [],
+        "totalProblemas": 0
+      },
+      "mobile-360": {
+        "problemas": [],
+        "totalProblemas": 0
+      }
+    },
+    "problemas": [],
+    "totalProblemas": 0
+  }
+}
