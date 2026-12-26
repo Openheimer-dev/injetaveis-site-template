@@ -1,6 +1,6 @@
 # Plano de imagens — Nácar
 
-> **Fase 2 concluída (25/12/2026):** as 17 imagens foram geradas pelo Google Flow (`nano2`), aprovadas na revisão visual sem refação e otimizadas em `public/images/` (AVIF + WebP em 640 px e na largura mestra, sem upscale). Os originais ficam em `imagens-originais/` (fora do git). Este documento registra o contrato usado e o status final na seção 7. A imagem de teste da Fase 0 (`explicacao/teste-flow.jpg`) não entrou no site.
+> **Fase 2 concluída (25/12/2026):** as 17 imagens foram geradas pelo Google Flow (`nano2`), aprovadas na revisão visual sem refação e otimizadas em `public/images/` (AVIF + WebP em 640 px e na largura mestra, sem upscale). Em **26/12/2026 (Fase 6)**, a imagem de fallback do hero (`hero-gota-fallback`) foi removida do site e dos arquivos: o hero passou a usar uma arte vetorial da gota em SVG/CSS inline, sem requisição de imagem, com a cena 3D apenas quando disponível. Restam **16 imagens ilustrativas** em `public/images/`. Os originais ficam em `imagens-originais/` (fora do git). Este documento registra o contrato usado e o status final na seção 7. A imagem de teste da Fase 0 (`explicacao/teste-flow.jpg`) não entrou no site.
 
 ## 1. Direção visual comum a todos os prompts
 
@@ -22,14 +22,13 @@ O Flow (modelo `nano2`, rota direta headless) entrega com segurança as proporç
 
 - **Desktop e mobile** podem ter recortes diferentes da mesma mestra; os prompts deixam o assunto principal centralizado e com folga nas bordas para suportar os dois enquadramentos.
 - Formato final: **AVIF** e **WebP** em `public/images/`, com dois tamanhos quando a mestra passa de ~640 px: `nome-640.avif/webp` (telas pequenas) e `nome-<mestra>.avif/webp` (largura real do original, limitada a 1200 px, sem upscale), com `srcset`/`sizes` no HTML. O recorte de proporção para cada slot é feito por CSS (`aspect-ratio` + `object-fit: cover`), preservando a mestra.
-- **Prioridade P1** (gerar primeiro; essenciais para a primeira dobra e para a narrativa): imagens 01, 02, 04, 05, 06, 07, 12, 13, 14. **Prioridade P2:** 03, 08, 09, 10, 11, 15, 16, 17.
+- **Prioridade P1** (geradas primeiro; essenciais para a primeira dobra e para a narrativa): `sobre-01`, `proc-toxina`, `proc-preenchimento`, `proc-bioestimuladores`, `proc-skinbooster`, `profissional`, `espaco-sala`, `espaco-recepcao`. **Prioridade P2:** `sobre-02`, `consulta-01`, `consulta-02`, `consulta-03`, `consulta-04`, `espaco-detalhe-01`, `espaco-detalhe-02`, `espaco-lounge`.
 - Se a cota diária acabar, as P1 já garantem hero, sobre, procedimentos, profissional e início da galeria; as vagas restantes usam placeholder visual (gradiente da paleta + nome do arquivo + legenda "Imagem em produção") e entram na lista de pendências do diário e do PDF.
 
 ## 3. Tabela de imagens (prompts completos)
 
 | Arquivo | Seção | Posição no layout | Proporção (desktop / mobile) | Animação | Prompt completo |
 | --- | --- | --- | --- | --- | --- |
-| `hero-gota-fallback.webp` | Hero | Centro-direita; ocupa o palco da gota. Fica visível quando o WebGL está desligado (mobile, `reduce`, sem WebGL) e serve de pôster enquanto o canvas carrega. | Desktop 4:5 / Mobile 1:1 — **mestra 3:4** | Fallback estático. No desktop com movimento, o canvas Three.js (gota perolada em shader) cobre a imagem. No mobile, flutuação CSS bem leve (6 px) e parallax mínimo. | Macrofotografia editorial de uma única gota suspensa de sérum translúcido e perolado, quase esférica, com uma ponta levemente alongada para baixo, flutuando no ar sobre uma superfície de papel osso com uma sombra suave e difusa logo abaixo; a gota tem reflexos internos nacarados em champanhe, blush e um leve toque de vinho profundo nas bordas, como uma pérola líquida; fundo limpo em tom osso com bastante espaço negativo ao redor; luz natural suave de janela vinda da lateral esquerda, sombras longas e delicadas, temperatura de cor quente. Paleta restrita a osso, areia, travertino bege, âmbar e caramelo, com um único detalhe em vinho profundo. Estética editorial de revista de beleza, clínica de estética premium, minimalista, muito espaço negativo, textura de grão fotográfico finíssimo, foco nítido no elemento principal, profundidade de campo suave. Sem texto, sem letras, sem números, sem logotipo, sem marca d'água, sem rótulos, sem moldura. |
 | `sobre-01.webp` | Sobre | Coluna direita, imagem principal alta, com legenda de imagem ilustrativa abaixo. | Desktop 3:4 / Mobile 4:5 — **mestra 3:4** | Revelação por `clip-path` de baixo para cima; parallax interno de `yPercent` -6 → 6 com scrub; leve escala 1,04 → 1 na entrada. | Fotografia editorial em close macro de uma gota espessa de sérum cristalino escorrendo lentamente sobre a pele natural e hidratada do ombro e da clavícula de uma mulher, sem mostrar o rosto; a pele tem textura real com poros finos e brilho suave, e um tecido de seda vinho profundo aparece desfocado no canto inferior; composição vertical com o ombro em diagonal e muito espaço negativo em tom osso ao fundo; luz natural suave de janela vinda da lateral esquerda, sombras longas e delicadas, temperatura de cor quente. Paleta restrita a osso, areia, travertino bege, âmbar e caramelo, com um único detalhe em vinho profundo. Estética editorial de revista de beleza, clínica de estética premium, minimalista, muito espaço negativo, textura de grão fotográfico finíssimo, foco nítido no elemento principal, profundidade de campo suave. Sem texto, sem letras, sem números, sem logotipo, sem marca d'água, sem rótulos, sem moldura. |
 | `sobre-02.webp` | Sobre | Imagem menor sobreposta ao canto inferior esquerdo de `sobre-01`, com fio e legenda curta. | Desktop 4:3 / Mobile 1:1 — **mestra 4:3** | Revelação por `clip-path`; parallax no sentido oposto ao da imagem principal (mais lento); hover discreto de escala 1,02. | Natureza-morta editorial minimalista sobre uma bancada de travertino bege: um frasco conta-gotas de vidro âmbar sem rótulo, uma pequena placa de pedra osso e um pedaço de linho amassado em tom areia, com uma única pétala seca vinho profundo ao lado; arranjo assimétrico com bastante espaço vazio e uma gota de sérum brilhando na pedra; luz natural suave de janela vinda da lateral esquerda, sombras longas e delicadas, temperatura de cor quente. Paleta restrita a osso, areia, travertino bege, âmbar e caramelo, com um único detalhe em vinho profundo. Estética editorial de revista de beleza, clínica de estética premium, minimalista, muito espaço negativo, textura de grão fotográfico finíssimo, foco nítido no elemento principal, profundidade de campo suave. Sem texto, sem letras, sem números, sem logotipo, sem marca d'água, sem rótulos, sem moldura. |
 | `proc-toxina.webp` | Procedimentos — 01 Toxina botulínica | Painel 01 (fundo osso), metade direita; imagem em cartão alto com cantos quase retos. | Desktop 3:4 / Mobile 4:5 — **mestra 3:4** | Na sequência horizontal: `clip-path` de entrada, parallax interno horizontal (`xPercent` -6 → 6) e leve rotação do cartão conforme o painel atravessa a tela. Mobile: revelação + parallax vertical leve. | Fotografia editorial de natureza-morta clínica: um pequeno frasco de vidro transparente com líquido límpido, sem rótulo, e uma única seringa estéril de plástico transparente com agulha fina e êmbolo branco, ambos dispostos com precisão sobre uma placa de travertino bege, formando uma diagonal elegante; a seringa está inteira, reta e mecanicamente correta, sem mãos; uma fita de seda vinho profundo cruza suavemente o canto inferior da cena; fundo osso com bastante espaço negativo; luz natural suave de janela vinda da lateral esquerda, sombras longas e delicadas, temperatura de cor quente. Paleta restrita a osso, areia, travertino bege, âmbar e caramelo, com um único detalhe em vinho profundo. Estética editorial de revista de beleza, clínica de estética premium, minimalista, muito espaço negativo, textura de grão fotográfico finíssimo, foco nítido no elemento principal, profundidade de campo suave. Sem texto, sem letras, sem números, sem logotipo, sem marca d'água, sem rótulos, sem moldura. |
@@ -47,11 +46,13 @@ O Flow (modelo `nano2`, rota direta headless) entrega com segurança as proporç
 | `espaco-detalhe-02.webp` | Galeria do espaço — Canto de espera | Grade desktop: linha 2, direita, formato retrato (cols 7–10), deslocado para cima. Mobile: 4º cartão da trilha. | Desktop 4:5 / Mobile 3:4 — **mestra 3:4** | Revelação por `clip-path`; parallax vertical de -14% (bem mais lento que os vizinhos); hover 1,04; clique abre o lightbox. | Fotografia editorial de arquitetura de interiores de um canto de espera em uma clínica de estética: poltrona baixa estofada em bouclé tom areia com almofada vinho profundo, mesa lateral de pedra bege com um livro fechado sem texto na capa e um copo de vidro âmbar, manta de linho osso dobrada; parede de gesso com textura sutil e arco suave ao fundo, luz de janela lateral formando sombras alongadas; atmosfera silenciosa e acolhedora; sem pessoas; luz natural suave de janela vinda da lateral esquerda, sombras longas e delicadas, temperatura de cor quente. Paleta restrita a osso, areia, travertino bege, âmbar e caramelo, com um único detalhe em vinho profundo. Estética editorial de revista de beleza, clínica de estética premium, minimalista, muito espaço negativo, textura de grão fotográfico finíssimo, foco nítido no elemento principal, profundidade de campo suave. Sem texto, sem letras, sem números, sem logotipo, sem marca d'água, sem rótulos, sem moldura. |
 | `espaco-lounge.webp` | Galeria do espaço — Lounge | Grade desktop: faixa larga inferior (cols 3–12). Mobile: 5º cartão da trilha, mais largo. | Desktop 16:9 / Mobile 4:3 — **mestra 16:9** | Revelação por `clip-path` e escala 1,06 → 1 no scrub; hover 1,04; clique abre o lightbox. | Fotografia editorial de arquitetura de interiores de um lounge amplo de clínica de estética premium: sofá baixo modular em tecido osso, duas poltronas em tom areia, mesa de centro de travertino com vaso de cerâmica e ramos secos, tapete de lã cru, parede de gesso cor osso com grande painel curvo iluminado por luz indireta quente e uma janela alta com cortina de linho filtrando a luz do dia à direita; pé-direito alto, piso de pedra clara, atmosfera calma e sofisticada; sem pessoas, sem textos, sem logotipos; luz natural suave de janela vinda da lateral esquerda, sombras longas e delicadas, temperatura de cor quente. Paleta restrita a osso, areia, travertino bege, âmbar e caramelo, com um único detalhe em vinho profundo. Estética editorial de revista de beleza, clínica de estética premium, minimalista, muito espaço negativo, textura de grão fotográfico finíssimo, foco nítido no elemento principal, profundidade de campo suave. Sem texto, sem letras, sem números, sem logotipo, sem marca d'água, sem rótulos, sem moldura. |
 
+Em 26/12/2026, a linha do antigo `hero-gota-fallback.webp` foi removida desta tabela: o hero deixou de depender de imagem de fallback e usa arte vetorial em SVG/CSS. Os prompts das 16 imagens restantes seguem intactos.
+
 ## 4. Imagens derivadas (não são geradas no Flow)
 
 | Arquivo | Origem | Uso |
 | --- | --- | --- |
-| `public/images/og-cover.jpg` (1200×630) | Recorte de `hero-gota-fallback` ou `sobre-01` (o que ficar melhor no formato) | Meta tags `og:image` / `twitter:image`. |
+| `public/images/og-cover.jpg` (1200×630) | Recorte de `espaco-recepcao` (1200×896) | Meta tags `og:image` / `twitter:image`. |
 | `public/favicon.svg` | Monograma "N" em Instrument Serif desenhado em SVG | Favicon e ícone de aba. |
 
 ## 5. Checklist de revisão de cada imagem gerada
@@ -77,25 +78,24 @@ O Flow (modelo `nano2`, rota direta headless) entrega com segurança as proporç
 
 | # | Arquivo-base | Prioridade | Original (mestra) | Status |
 | --- | --- | --- | --- | --- |
-| 01 | `hero-gota-fallback` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
-| 02 | `sobre-01` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
-| 03 | `sobre-02` | P2 | 1200×896 | aprovada · otimizada (640 + 1200) |
-| 04 | `proc-toxina` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
-| 05 | `proc-preenchimento` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
-| 06 | `proc-bioestimuladores` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
-| 07 | `proc-skinbooster` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
-| 08 | `consulta-01` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
-| 09 | `consulta-02` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
-| 10 | `consulta-03` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
-| 11 | `consulta-04` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
-| 12 | `profissional` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
-| 13 | `espaco-sala` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
-| 14 | `espaco-recepcao` | P1 | 1200×896 | aprovada · otimizada (640 + 1200) |
-| 15 | `espaco-detalhe-01` | P2 | 1024×1024 | aprovada · otimizada (640 + 1024) |
-| 16 | `espaco-detalhe-02` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
-| 17 | `espaco-lounge` | P2 | 1376×768 → mestra 1200×670 | aprovada · otimizada (640 + 1200) |
+| 01 | `sobre-01` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 02 | `sobre-02` | P2 | 1200×896 | aprovada · otimizada (640 + 1200) |
+| 03 | `proc-toxina` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 04 | `proc-preenchimento` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 05 | `proc-bioestimuladores` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 06 | `proc-skinbooster` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 07 | `consulta-01` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 08 | `consulta-02` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 09 | `consulta-03` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 10 | `consulta-04` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 11 | `profissional` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 12 | `espaco-sala` | P1 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 13 | `espaco-recepcao` | P1 | 1200×896 | aprovada · otimizada (640 + 1200) |
+| 14 | `espaco-detalhe-01` | P2 | 1024×1024 | aprovada · otimizada (640 + 1024) |
+| 15 | `espaco-detalhe-02` | P2 | 896×1200 | aprovada · otimizada (640 + 896) |
+| 16 | `espaco-lounge` | P2 | 1376×768 → mestra 1200×670 | aprovada · otimizada (640 + 1200) |
 
-Derivados: `public/images/og-cover.jpg` (1200×630, 71,4 KB, recorte da recepção) e `public/favicon.svg` (monograma “N”). Nenhuma imagem foi refeita; a cota não acabou (créditos: 50 antes e 50 depois).
+Derivados: `public/images/og-cover.jpg` (1200×630, 71,4 KB, recorte da recepção) e `public/favicon.svg` (monograma “N”). Nenhuma imagem foi refeita; a cota não acabou (créditos: 50 antes e 50 depois). Na Fase 6, `hero-gota-fallback` foi removida de `public/images/` e de `imagens-originais/`, e `manifesto.txt` passou a listar 16 imagens-base.
 
 ## 8. Apêndice — imagem de teste da Fase 0 (fora do site)
 

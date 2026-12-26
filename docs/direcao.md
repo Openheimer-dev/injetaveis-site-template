@@ -53,7 +53,7 @@
 - **Regra fixa:** nenhuma imagem gerada contém texto, letra, número, logotipo, marca-d'água ou rótulo. Quando há pessoa, é imagem ilustrativa e assim permanece identificada no site e nos documentos.
 - **Revisão obrigatória de cada geração:** mãos (cinco dedos, articulações e unhas naturais), rostos (proporções, olhar, dentes, orelhas), seringas (agulha reta, êmbolo alinhado, sem derreter), anatomia e objetos (sem fusões estranhas), texto acidental (zero) e aderência à luz/paleta. Imagem reprovada é gerada de novo.
 
-Os 17 prompts completos estão em [`docs/imagens.md`](./imagens.md).
+Os 16 prompts completos das imagens em uso estão em [`docs/imagens.md`](./imagens.md). O hero não usa mais imagem de fallback: a gota tem arte vetorial SVG/CSS e cena 3D opcional.
 
 ## 5. Grade, layout e ritmo de cor
 
@@ -91,15 +91,16 @@ Os 17 prompts completos estão em [`docs/imagens.md`](./imagens.md).
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
   ```
-- **Three.js** só no hero, para a gota líquida perolada (shader de SDF com refração/iridescência falsas que CSS e GSAP não conseguem reproduzir). Carregado por `import()` dinâmico apenas em desktop com WebGL e sem `prefers-reduced-motion`. Caso contrário, entra a imagem `hero-gota-fallback.webp`.
+- **Three.js** só no hero, para a gota líquida perolada (shader de SDF com refração/iridescência falsas que CSS e GSAP não conseguem reproduzir). Carregado por `import()` dinâmico apenas em desktop com WebGL e sem `prefers-reduced-motion`. Caso contrário (mobile, `reduce`, sem WebGL ou enquanto a cena chega), entra a arte vetorial da gota em SVG inline sobre fundo CSS, sem requisição de imagem.
+- **Tela de carregamento** (`src/motion/carregador.js`): só na primeira visita da sessão e só com JS. O progresso acompanha tarefas reais (fontes locais, imagens do hero e gota 3D), com mínimo de 1,2 s e teto de 4 s; a saída expande a gota e revela o hero. Com `prefers-reduced-motion`, vira uma versão simples com fade.
 - **Uma única fonte de verdade para o movimento:** `src/motion/index.js` inicializa Lenis + ScrollTrigger e chama os módulos de cada seção. Com `prefers-reduced-motion: reduce`, Lenis, Three.js, pin, scrub e splits são desligados; o CSS entrega tudo visível e estático.
 
 ### Seção por seção
 
 | Seção | Técnica | O que a animação faz |
 | --- | --- | --- |
-| **Entrada** | GSAP timeline | Header e kicker surgem; linhas da headline sobem de máscaras (`overflow: hidden`) com stagger de 0,08 s e `expo.out`; parágrafo e CTAs entram por último. Sem preloader bloqueante. |
-| **Hero** | ScrollTrigger scrub + Three.js | A gota perolada flutua e muda de forma lentamente; o ponteiro inclina a luz. Ao rolar, a headline e o texto saem em velocidades diferentes, a gota cresce e desliza, e a seção escura "Sobre" sobe por cima com cantos arredondados (cortina). O wrapper do hero é `position: sticky` por cerca de 70 vh extras; depois libera. |
+| **Entrada** | Carregador + GSAP timeline | Na primeira visita da sessão, a tela de carregamento (gota que enche, ondas, nome letra a letra e % real de fontes/imagens/gota 3D) cobre a tela e sai expandindo a gota, chamando a revelação do hero. Depois, header e kicker surgem; linhas da headline sobem de máscaras (`overflow: hidden`) com stagger de 0,08 s e `expo.out`; parágrafo e CTAs entram por último. |
+| **Hero** | ScrollTrigger scrub + Three.js | A gota perolada (3D quando disponível; arte SVG/CSS caso contrário) flutua e muda de forma lentamente; o ponteiro inclina a luz. Ao rolar, a headline e o texto saem em velocidades diferentes, a gota cresce e desliza, e a seção escura "Sobre" sobe por cima com cantos arredondados (cortina). O wrapper do hero é `position: sticky` por cerca de 70 vh extras; depois libera. |
 | **Sobre** | SplitText palavra a palavra + scrub | Título revela palavra por palavra; imagens abrem por `clip-path` e deslizam internamente em parallax (`yPercent` -6 → 6), a imagem menor no sentido oposto; palavra gigante "NÁCAR" ao fundo desliza na horizontal; fios se desenham. |
 | **Procedimentos (sequência "uau")** | ScrollTrigger `pin` + scrub | No desktop (≥ 1024 px), a seção fixa por ~300 vh e a trilha de 4 painéis anda na horizontal conforme o scroll natural. Cada painel ocupa a tela, tem seu próprio fundo (osso, areia, vinho, argila), número gigante, título em máscara, texto e imagem com parallax interno no sentido oposto. Uma barra inferior mostra `01 — 04` e o progresso. Ao fim, o pin solta. No mobile e em `reduce`, os painéis viram cartões empilhados com revelação e parallax leve. |
 | **Consulta (troca de cenas)** | CSS `position: sticky` + ScrollTrigger scrub | Palco fixo por ~320 vh: a coluna da direita cruza 4 imagens com wipe/`clip-path` e escala 1,06 → 1; a esquerda troca número, título e texto; a linha de progresso preenche e acende o nó da etapa. Sem `pin` do GSAP: o sticky natural não prende o scroll. No mobile, 4 blocos empilhados com linha vertical que se desenha. |
@@ -112,12 +113,12 @@ Os 17 prompts completos estão em [`docs/imagens.md`](./imagens.md).
 
 ### Mobile (até 899 px)
 - Lenis desligado: toque nativo.
-- Hero com imagem estática + flutuação CSS bem leve; sem WebGL.
+- Hero com arte vetorial da gota em SVG/CSS + flutuação CSS bem leve; sem WebGL e sem imagem de fallback.
 - Procedimentos e consulta em cartões empilhados; galeria em trilha `scroll-snap` nativa; menu em tela cheia com foco preso e Esc.
 - Revelações mais curtas, sem cursor customizado, sem parallax pesado; imagens `loading="lazy"` e `decoding="async"`.
 
 ### `prefers-reduced-motion: reduce`
-- Conteúdo 100% visível e estático; rolagem nativa; sem pin, sem scrub, sem split, sem rotação; imagens ficam na posição final; accordion e menu só com transição instantânea; galeria mobile vira grade vertical.
+- Conteúdo 100% visível e estático; rolagem nativa; sem pin, sem scrub, sem split, sem rotação; imagens ficam na posição final; o carregador vira versão simples com fade; accordion e menu só com transição instantânea; galeria mobile vira grade vertical.
 
 ## 8. Stack e arquitetura (Fase 3)
 
@@ -127,11 +128,12 @@ Os 17 prompts completos estão em [`docs/imagens.md`](./imagens.md).
   ```
   index.html
   src/config.js            ← ARQUIVO CENTRAL DE CUSTOMIZAÇÃO (marca, cores, textos, contatos, serviços, caminhos das imagens)
-  src/main.js              ← monta as seções a partir do config e inicia o movimento
+  src/main.js              ← monta as seções a partir do config e orquestra carregador + movimento
   src/sections/*.js        ← um módulo por seção (hero, sobre, procedimentos, consulta, profissional, galeria, faq, contato, rodape)
-  src/motion/*.js          ← lenis.js, reveals.js, hero-liquid.js (Three.js), procedures.js, journey.js, gallery.js, faq.js, etc.
-  src/styles/*.css         ← tokens, base, seções, responsivo, reduced-motion
-  public/images/*.webp|.avif  ← imagens otimizadas (nomes definidos em docs/imagens.md)
+  src/motion/*.js          ← carregador.js, index.js (Lenis/ScrollTrigger), hero-liquid.js (Three.js), reveals.js, seções, FAQ e galeria
+  src/styles/*.css         ← tokens, fontes, base, carregador, seções, responsivo, reduced-motion
+  public/images/*.webp|.avif  ← 16 imagens otimizadas (nomes definidos em docs/imagens.md)
+  public/_headers          ← cabeçalhos de publicação (X-Robots-Tag noindex no preview)
   scripts/                 ← utilitários (otimização de imagens, testes de qualidade, geração do PDF)
   docs/                    ← direcao.md, imagens.md
   explicacao/              ← diario.md, prints, explicacao.pdf
@@ -141,7 +143,7 @@ Os 17 prompts completos estão em [`docs/imagens.md`](./imagens.md).
 ## 9. Acessibilidade, performance e conformidade
 
 - **Acessibilidade:** HTML semântico, um `<h1>`, âncoras com `scroll-margin-top`, skip link, foco visível (`:focus-visible`), menu e lightbox com foco preso e fechamento por Esc, accordion com `aria-expanded`/`aria-controls`, textos alternativos descritivos em todas as imagens, contraste AA, cursor customizado nunca substitui o foco do teclado. Com JS desligado, um `<noscript>` avisa que o site precisa de JavaScript (as seções são renderizadas a partir do config).
-- **Performance:** imagens AVIF/WebP com `srcset`/`sizes`, dimensões explícitas, hero com preload, demais imagens `loading="lazy"`, fontes locais com subset latino, Three.js carregado só quando qualifica, DPR limitado a 1,75, pausa do render quando a aba ou o canvas saem de vista, `will-change` só durante animações.
+- **Performance:** imagens AVIF/WebP com `srcset`/`sizes`, dimensões explícitas, demais imagens `loading="lazy"`, fontes locais com subset latino e preload, hero com arte vetorial SVG inline (sem requisição de imagem de fallback), Three.js carregado só quando qualifica, DPR limitado a 1,75, pausa do render quando a aba ou o canvas saem de vista, `will-change` só durante animações.
 - **Conformidade (área de saúde):** sem antes e depois, depoimentos, números inventados, preços, prazos, garantias ou registro profissional fictício. Placeholders visíveis entre colchetes. Aviso de avaliação individual no hero, nos procedimentos, na consulta, no FAQ e no rodapé.
 - **LGPD:** o template não usa cookies de rastreamento nem coleta dados; links de contato abrem WhatsApp/e-mail. Se o cliente instalar analytics, é por conta dele.
 
@@ -163,7 +165,8 @@ Os 17 prompts completos estão em [`docs/imagens.md`](./imagens.md).
 
 - [ ] Nenhum texto, número, depoimento, preço, registro ou antes/depois inventado; placeholders visíveis onde falta dado real.
 - [ ] Variáveis de marca, texto, cor, contato, serviços e imagens só em `src/config.js`.
-- [ ] GSAP + ScrollTrigger + Lenis no mesmo ticker; Three.js só no hero e com fallback estático.
+- [ ] GSAP + ScrollTrigger + Lenis no mesmo ticker; Three.js só no hero e com fallback em arte vetorial SVG/CSS (sem imagem de fallback).
+- [ ] Tela de carregamento só na primeira visita da sessão, ligada a tarefas reais (mín. 1,2 s / máx. 4 s), com saída que emenda no hero, versão simples em `reduce` e ausente sem JS.
 - [ ] Uma sequência "uau" no meio da página que não prende o scroll.
 - [ ] `prefers-reduced-motion` respeitado em todas as seções; mobile com toque nativo e efeitos mais leves.
 - [ ] Testes reais em 1920×1080, 1366×768, tablet, 390×844 e 360×800, rolando para cima e para baixo, sem erro no console, sem rolagem lateral, teclado funcionando, contraste legível e imagens pesadas com carregamento progressivo.

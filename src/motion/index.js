@@ -26,17 +26,42 @@ const REDUZIR = '(prefers-reduced-motion: reduce)';
  * - `pin`: travessia horizontal dos procedimentos e troca de cenas da consulta.
  * Com `prefers-reduced-motion: reduce`, nada disso é criado.
  */
-export function iniciarMovimento(config) {
+export function iniciarMovimento(config, { quandoRevelar } = {}) {
   ScrollTrigger.config({ ignoreMobileResize: true });
   const estado = { lenis: null };
   const mm = gsap.matchMedia();
+  const liberarHeroi = quandoRevelar || Promise.resolve();
+
+  // Resolve quando a tentativa da gota 3D termina (ou quando ela não se aplica)
+  let resolverGota;
+  const quandoGota3d = new Promise((resolve) => {
+    resolverGota = resolve;
+  });
+  let gotaDecidida = false;
+  const decidirGota = (situacao = 'ignorado') => {
+    if (gotaDecidida) return;
+    gotaDecidida = true;
+    resolverGota(situacao);
+  };
 
   mm.add({ semReducao: SEM_REDUCAO, desktop: DESKTOP, pin: PIN }, (ctx) => {
     const { semReducao, desktop, pin } = ctx.conditions;
-    if (!semReducao) return;
+    if (!semReducao) {
+      decidirGota('ignorado');
+      return;
+    }
 
     document.documentElement.classList.add('com-movimento');
     const limpezas = [];
+
+    // ---- Entrada do hero: espera a revelação do carregador (ou resolve na hora)
+    let heroiCancelado = false;
+    liberarHeroi.then(() => {
+      if (!heroiCancelado) entrarHeroi();
+    });
+    limpezas.push(() => {
+      heroiCancelado = true;
+    });
 
     // ---- Lenis no mesmo ticker do GSAP (somente desktop, sem reduce)
     if (desktop && config.efeitos.lenis) {
@@ -62,7 +87,6 @@ export function iniciarMovimento(config) {
     }
 
     // ---- Seções
-    entrarHeroi();
     if (desktop) motionHeroDesktop();
     motionSobre({ desktop });
     motionProcedimentos({ pin, itens: config.procedimentos.itens });
@@ -72,7 +96,7 @@ export function iniciarMovimento(config) {
     motionFaq();
     motionContatoRodape({ desktop });
 
-    // ---- Gota líquida em Three.js (somente desktop qualificado, com fallback)
+    // ---- Gota líquida em Three.js (somente desktop qualificado; base em SVG/CSS)
     if (desktop && config.efeitos.gota3d) {
       let controlador = null;
       let cancelado = false;
@@ -80,17 +104,25 @@ export function iniciarMovimento(config) {
       const palco = document.querySelector('[data-hero]');
       iniciarGotaLiquida({ container, palco })
         .then((ctrl) => {
-          if (cancelado) ctrl?.destruir();
-          else controlador = ctrl;
+          if (cancelado) {
+            ctrl?.destruir();
+            decidirGota('cancelado');
+            return;
+          }
+          controlador = ctrl;
+          decidirGota(ctrl ? 'ok' : 'indisponivel');
         })
         .catch((erro) => {
-          console.warn('[Nácar] Gota 3D indisponível; a imagem estática segue no lugar.', erro);
+          console.warn('[Nácar] Gota 3D indisponível; a arte vetorial em SVG/CSS segue no lugar.', erro);
+          decidirGota('falha');
         });
       limpezas.push(() => {
         cancelado = true;
         controlador?.destruir();
         controlador = null;
       });
+    } else {
+      decidirGota('ignorado');
     }
 
     // ---- Recalcula medidas depois que as fontes assentam
@@ -174,5 +206,7 @@ export function iniciarMovimento(config) {
   const travarScroll = () => estado.lenis?.stop();
   const liberarScroll = () => estado.lenis?.start();
 
-  return { estado, travarScroll, liberarScroll };
+  if (window.matchMedia(REDUZIR).matches) decidirGota('ignorado');
+
+  return { estado, travarScroll, liberarScroll, quandoGota3d };
 }

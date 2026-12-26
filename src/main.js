@@ -18,6 +18,7 @@ import './styles/galeria.css';
 import './styles/faq.css';
 import './styles/contato.css';
 import './styles/rodape.css';
+import './styles/carregador.css';
 
 import { config } from './config.js';
 import { renderHeader, initHeader } from './sections/header.js';
@@ -32,6 +33,7 @@ import { renderContato } from './sections/contato.js';
 import { renderRodape } from './sections/rodape.js';
 import { iniciarMovimento } from './motion/index.js';
 import { initFaq } from './motion/faq.js';
+import { criarCarregador, carregarFontes, aguardarImagens } from './motion/carregador.js';
 
 /** Injeta a paleta de config.cores como variáveis CSS na raiz. */
 function aplicarCores(cores) {
@@ -83,6 +85,10 @@ function montar() {
   aplicarCores(config.cores);
   aplicarSeo();
 
+  // Primeira visita da sessão: tela de carregamento acompanha tarefas reais
+  const carregador = criarCarregador(config);
+  const quandoRevelar = carregador ? carregador.quandoRevelar : Promise.resolve();
+
   const secoes = [
     ['#cabecalho', renderHeader(config)],
     ['#hero', renderHero(config)],
@@ -105,7 +111,22 @@ function montar() {
 
   initHeader();
   initFaq();
-  const movimento = iniciarMovimento(config);
+
+  const fontes = carregador ? carregarFontes() : null;
+  const imagensHero = carregador ? aguardarImagens(document.querySelector('[data-hero]')) : null;
+
+  const movimento = iniciarMovimento(config, { quandoRevelar });
+
+  if (carregador) {
+    carregador.aoFinalizar(() => movimento.liberarScroll());
+    movimento.travarScroll();
+    carregador.acompanhar({
+      fontes,
+      imagens: imagensHero,
+      gota3d: movimento.quandoGota3d,
+    });
+  }
+
   initGaleria(config, movimento);
 }
 

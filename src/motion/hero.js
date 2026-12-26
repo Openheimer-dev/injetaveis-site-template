@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Entrada do hero (roda uma vez ao carregar, sem preloader bloqueante). */
+/** Entrada do hero (dispara quando o carregador revela a página, emendando as duas animações). */
 export function entrarHeroi() {
   const hero = document.querySelector('[data-hero]');
   if (!hero) return null;

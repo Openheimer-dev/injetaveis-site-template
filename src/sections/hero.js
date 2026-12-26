@@ -1,4 +1,5 @@
-import { esc, splitPalavras, pictureHtml } from '../lib/dom.js';
+import { esc, splitPalavras } from '../lib/dom.js';
+import { arteGotaHtml } from './hero-arte.js';
 
 const seta = `
   <svg class="botao__seta" viewBox="0 0 18 12" width="18" height="12" aria-hidden="true" focusable="false">
@@ -12,7 +13,7 @@ const escudo = `
   </svg>`;
 
 export function renderHero(config) {
-  const { hero, marca, imagens, ctaAgendar } = config;
+  const { hero, marca, ctaAgendar } = config;
   const linhas = hero.headlineLinhas
     .map((linha) => `<span class="linha">${splitPalavras(linha)}</span>`)
     .join(' ');
@@ -48,18 +49,10 @@ export function renderHero(config) {
 
           <figure class="hero__gota" data-hero-gota>
             <div class="hero__gota-palco">
-              <span class="hero__gota-sombra" aria-hidden="true"></span>
-              <div class="hero__gota-fallback" data-gota-fallback>
-                ${pictureHtml(imagens.heroGota, {
-                  sizes: '(min-width: 900px) 34vw, 80vw',
-                  loading: 'eager',
-                  fetchpriority: 'high',
-                  className: 'hero__gota-picture',
-                })}
-              </div>
+              <div class="hero__gota-arte" data-gota-arte aria-hidden="true">${arteGotaHtml()}</div>
               <div class="hero__gota-cena" data-gota-cena aria-hidden="true"></div>
             </div>
-            <figcaption class="hero__gota-legenda legenda-ilustrativa">${esc(hero.imagem.legenda)}</figcaption>
+            <figcaption class="hero__gota-legenda legenda-ilustrativa">${esc(hero.legendaGota)}</figcaption>
           </figure>
         </div>
 

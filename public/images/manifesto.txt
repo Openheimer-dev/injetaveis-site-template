@@ -18,8 +18,6 @@ espaco-recepcao-640.avif|.webp 640×478
 espaco-recepcao-1200.avif|.webp 1200×896
 espaco-sala-640.avif|.webp 640×857
 espaco-sala-896.avif|.webp 896×1200
-hero-gota-fallback-640.avif|.webp 640×857
-hero-gota-fallback-896.avif|.webp 896×1200
 proc-bioestimuladores-640.avif|.webp 640×857
 proc-bioestimuladores-896.avif|.webp 896×1200
 proc-preenchimento-640.avif|.webp 640×857

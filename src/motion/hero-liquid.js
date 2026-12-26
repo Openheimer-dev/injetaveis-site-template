@@ -1,6 +1,6 @@
 // Gota líquida perolada do hero — Three.js com shader de SDF.
 // Carregada só quando o dispositivo qualifica (desktop, sem reduce, WebGL2).
-// Se qualquer etapa falhar, a imagem estática de fallback continua visível.
+// Se qualquer etapa falhar, a arte vetorial em CSS/SVG do hero continua visível.
 
 const VERTEX = /* glsl */ `
 varying vec2 vUv;
@@ -146,7 +146,7 @@ export async function iniciarGotaLiquida({ container, palco }) {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   } catch (erro) {
-    console.warn('[Nácar] WebGL indisponível; usando imagem estática.', erro);
+    console.warn('[Nácar] WebGL indisponível; usando a arte vetorial do hero.', erro);
     return null;
   }
 
@@ -249,7 +249,7 @@ export async function iniciarGotaLiquida({ container, palco }) {
 
   const aoPerderContexto = (ev) => {
     ev.preventDefault();
-    // Mantém a imagem estática como fallback e encerra o loop
+    // Mantém a arte vetorial como base e encerra o loop
     controlador.destruir();
   };
   canvas.addEventListener('webglcontextlost', aoPerderContexto, false);

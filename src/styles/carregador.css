@@ -1,0 +1,286 @@
+/* ============ Tela de carregamento ============ */
+html.carregador-ativo {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html.carregador-ativo body {
+  overflow: hidden;
+}
+
+.carregador {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--osso);
+  color: var(--tinta);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.carregador--simples {
+  transition: opacity 0.28s ease;
+}
+
+.carregador--simples.carregador--saindo {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.carregador__fundo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 40% at 50% 40%, color-mix(in srgb, var(--papel) 88%, transparent), transparent 72%),
+    radial-gradient(36% 34% at 82% 80%, color-mix(in srgb, var(--argila) 42%, transparent), transparent 72%),
+    radial-gradient(30% 30% at 15% 82%, color-mix(in srgb, var(--areia) 58%, transparent), transparent 74%),
+    var(--osso);
+}
+
+.carregador__halo {
+  grid-area: 1 / 1;
+  width: clamp(280px, 72vmin, 760px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--papel) 96%, transparent), transparent 76%);
+}
+
+.carregador__anel {
+  grid-area: 1 / 1;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--vinho) 16%, transparent);
+  pointer-events: none;
+}
+
+.carregador__anel--1 {
+  width: clamp(210px, 38vmin, 370px);
+  aspect-ratio: 1;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--champanhe) 58%, transparent);
+}
+
+.carregador__anel--2 {
+  width: clamp(320px, 58vmin, 560px);
+  aspect-ratio: 1;
+  border-color: color-mix(in srgb, var(--vinho) 11%, transparent);
+}
+
+.carregador__anel--3 {
+  width: clamp(430px, 80vmin, 780px);
+  aspect-ratio: 1;
+  border-color: color-mix(in srgb, var(--argila) 42%, transparent);
+}
+
+.carregador__conteudo {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 720px);
+  padding: clamp(24px, 5vmin, 48px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.carregador__gota-palco {
+  position: relative;
+  width: clamp(146px, 25vmin, 210px);
+  aspect-ratio: 240 / 300;
+  margin-bottom: clamp(6px, 1.6vmin, 16px);
+  will-change: transform, opacity;
+}
+
+.carregador__gota-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  will-change: transform;
+}
+
+.carregador__particula {
+  position: absolute;
+  z-index: 2;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.55;
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--papel),
+    color-mix(in srgb, var(--champanhe) 66%, transparent) 58%,
+    transparent 74%
+  );
+}
+
+.carregador__particula--1 {
+  top: -5%;
+  left: 6%;
+  width: 8px;
+  height: 8px;
+}
+
+.carregador__particula--2 {
+  top: 14%;
+  right: -10%;
+  width: 12px;
+  height: 12px;
+  opacity: 0.42;
+}
+
+.carregador__particula--3 {
+  top: 43%;
+  left: -15%;
+  width: 6px;
+  height: 6px;
+  opacity: 0.48;
+}
+
+.carregador__particula--4 {
+  bottom: 20%;
+  right: -13%;
+  width: 7px;
+  height: 7px;
+}
+
+.carregador__particula--5 {
+  bottom: -3%;
+  left: 18%;
+  width: 10px;
+  height: 10px;
+  opacity: 0.38;
+}
+
+.carregador__particula--6 {
+  top: -7%;
+  right: 20%;
+  width: 5px;
+  height: 5px;
+  opacity: 0.5;
+}
+
+.carregador__bolha {
+  fill: var(--papel);
+}
+
+.carregador__nome {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--fonte-display);
+  font-weight: 400;
+  font-size: clamp(3.2rem, 8.4vmin, 5.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--tinta);
+}
+
+.carregador__letra-mascara {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.carregador__letra {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.carregador__ponto {
+  display: inline-block;
+  margin-left: 0.03em;
+  font-size: 0.72em;
+  color: var(--vinho);
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+}
+
+.carregador__tagline {
+  margin-top: clamp(8px, 1.6vmin, 14px);
+  max-width: min(100%, 36ch);
+  font-family: var(--fonte-texto);
+  font-size: clamp(0.64rem, 0.55rem + 0.28vmin, 0.76rem);
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: color-mix(in srgb, var(--tinta) 70%, var(--osso));
+}
+
+.carregador__barra-linha {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(242px, 64vw);
+  margin-top: clamp(16px, 2.8vmin, 26px);
+}
+
+.carregador__barra {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tinta) 18%, transparent);
+}
+
+.carregador__barra-fill {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--vinho), var(--champanhe));
+}
+
+.carregador__porcento {
+  min-width: 3.4ch;
+  text-align: right;
+  font-family: var(--fonte-texto);
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--tinta) 74%, var(--osso));
+}
+
+@media (max-height: 540px) {
+  .carregador__conteudo {
+    padding-block: 14px;
+  }
+
+  .carregador__gota-palco {
+    width: clamp(98px, 23vh, 148px);
+    margin-bottom: 4px;
+  }
+
+  .carregador__nome {
+    font-size: clamp(2.5rem, 12vh, 3.6rem);
+  }
+
+  .carregador__tagline {
+    display: none;
+  }
+
+  .carregador__barra-linha {
+    margin-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carregador--simples {
+    transition: opacity 0.28s ease !important;
+  }
+}

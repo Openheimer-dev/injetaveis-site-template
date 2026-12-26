@@ -82,11 +82,8 @@ export const config = {
     ctaSecundario: { rotulo: 'Conhecer os procedimentos', href: '#procedimentos' },
     aviso: 'Cada procedimento exige avaliação individual.',
     indicadorRolagem: 'Role para descobrir',
-    // Texto alternativo e legenda da imagem da gota (usada como fallback/estática)
-    imagem: {
-      rotuloAcessivel: 'Gota perolada de sérum',
-      legenda: 'Imagem ilustrativa — gota de sérum.',
-    },
+    // Legenda da ilustração vetorial da gota (SVG/CSS; não há imagem de fallback)
+    legendaGota: 'Ilustração — gota de sérum.',
   },
 
   // ----------------------------------------------------------------- SOBRE
@@ -372,13 +369,6 @@ export const config = {
   // Os textos alternativos descrevem a cena; a identificação de "imagem
   // ilustrativa" aparece nas legendas e nos documentos.
   imagens: {
-    heroGota: {
-      base: '/images/hero-gota-fallback',
-      larguras: [640, 896],
-      largura: 896,
-      altura: 1200,
-      alt: 'Gota translúcida e perolada de sérum suspensa sobre uma superfície de papel cor osso, iluminada por luz natural suave.',
-    },
     sobrePrincipal: {
       base: '/images/sobre-01',
       larguras: [640, 896],

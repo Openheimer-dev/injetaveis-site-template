@@ -100,7 +100,7 @@
   color: var(--vinho);
 }
 
-/* ---- Gota (fallback estático + cena WebGL) ---- */
+/* ---- Gota: arte vetorial em CSS/SVG + cena WebGL ---- */
 .hero__gota {
   position: relative;
   justify-self: end;
@@ -120,33 +120,22 @@
   will-change: transform;
 }
 
-.hero__gota-sombra {
-  position: absolute;
-  left: 50%;
-  top: 66%;
-  width: 46%;
-  height: 9%;
-  transform: translateX(-46%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(27, 20, 19, 0.32), transparent);
-  filter: blur(7px);
-  opacity: 0;
-  transition: opacity 0.8s ease;
-  pointer-events: none;
-}
-
-.hero__gota-fallback {
+/* Base sempre presente: gota desenhada em SVG com as cores do site.
+   Não há imagem de fallback — nada é baixado e nada fica vazio. */
+.hero__gota-arte {
   position: absolute;
   inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
   transition: opacity 0.8s ease;
-  -webkit-mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, #000 58%, transparent 100%);
-  mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, #000 58%, transparent 100%);
 }
 
-.hero__gota-fallback img {
+.hero__gota-svg {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  overflow: visible;
 }
 
 .hero__gota-cena {
@@ -167,12 +156,8 @@
   opacity: 1;
 }
 
-.com-gota-3d .hero__gota-fallback {
+.com-gota-3d .hero__gota-arte {
   opacity: 0;
-}
-
-.com-gota-3d .hero__gota-sombra {
-  opacity: 1;
 }
 
 .hero__gota-legenda {
