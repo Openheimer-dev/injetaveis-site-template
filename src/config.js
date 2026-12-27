@@ -67,7 +67,7 @@ export const config = {
 
   // Interruptores técnicos de movimento (desligar aqui não exige mexer no código)
   efeitos: {
-    gota3d: true, // gota líquida em Three.js no hero (desktop, sem reduce, com WebGL)
+    gota3d: true, // gota líquida em Three.js no hero (todos os tamanhos; com reduce fica parada)
     lenis: true, // rolagem suave no desktop
   },
 
@@ -82,8 +82,6 @@ export const config = {
     ctaSecundario: { rotulo: 'Conhecer os procedimentos', href: '#procedimentos' },
     aviso: 'Cada procedimento exige avaliação individual.',
     indicadorRolagem: 'Role para descobrir',
-    // Legenda da ilustração vetorial da gota (SVG/CSS; não há imagem de fallback)
-    legendaGota: 'Ilustração — gota de sérum.',
   },
 
   // ----------------------------------------------------------------- SOBRE

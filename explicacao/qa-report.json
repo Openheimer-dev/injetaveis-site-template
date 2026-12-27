@@ -1,5 +1,5 @@
 {
-  "executadoEm": "2026-12-26T00:49:47.439Z",
+  "executadoEm": "2026-12-27T00:19:01.928Z",
   "url": "http://127.0.0.1:4173/",
   "viewports": {
     "desktop-1920": {
@@ -8,8 +8,14 @@
       "carregadorSaiu": true,
       "hero": {
         "imagens": 0,
-        "fallbacksNoDom": 0,
-        "svgArte": true,
+        "fallbackEls": 0,
+        "gotaMidia": 0,
+        "gota3d": true,
+        "canvasGota": true,
+        "canvasCount": 1,
+        "cenaOpacidade": "1",
+        "gotaOpacidade": "1",
+        "gotaAltura": 600,
         "requisicoesFallback": []
       },
       "estadoInicial": {
@@ -31,7 +37,7 @@
         }
       },
       "cabecalhoAoDescer": {
-        "y": 1620,
+        "y": 1619,
         "oculto": true,
         "rolado": true
       },
@@ -232,8 +238,14 @@
       "carregadorSaiu": true,
       "hero": {
         "imagens": 0,
-        "fallbacksNoDom": 0,
-        "svgArte": true,
+        "fallbackEls": 0,
+        "gotaMidia": 0,
+        "gota3d": true,
+        "canvasGota": true,
+        "canvasCount": 1,
+        "cenaOpacidade": "1",
+        "gotaOpacidade": "1",
+        "gotaAltura": 476,
         "requisicoesFallback": []
       },
       "estadoInicial": {
@@ -456,15 +468,21 @@
       "carregadorSaiu": true,
       "hero": {
         "imagens": 0,
-        "fallbacksNoDom": 0,
-        "svgArte": true,
+        "fallbackEls": 0,
+        "gotaMidia": 0,
+        "gota3d": true,
+        "canvasGota": true,
+        "canvasCount": 1,
+        "cenaOpacidade": "1",
+        "gotaOpacidade": "1",
+        "gotaAltura": 460,
         "requisicoesFallback": []
       },
       "estadoInicial": {
         "noJs": false,
         "comMovimento": true,
-        "gota3d": false,
-        "canvasGota": false,
+        "gota3d": true,
+        "canvasGota": true,
         "alturaDoc": 16664,
         "overflowInicial": 0,
         "headerAltura": "64px"
@@ -673,16 +691,22 @@
       "carregadorSaiu": true,
       "hero": {
         "imagens": 0,
-        "fallbacksNoDom": 0,
-        "svgArte": true,
+        "fallbackEls": 0,
+        "gotaMidia": 0,
+        "gota3d": true,
+        "canvasGota": true,
+        "canvasCount": 1,
+        "cenaOpacidade": "1",
+        "gotaOpacidade": "1",
+        "gotaAltura": 354,
         "requisicoesFallback": []
       },
       "estadoInicial": {
         "noJs": false,
         "comMovimento": true,
-        "gota3d": false,
-        "canvasGota": false,
-        "alturaDoc": 17126,
+        "gota3d": true,
+        "canvasGota": true,
+        "alturaDoc": 17099,
         "overflowInicial": 0,
         "headerAltura": "64px"
       },
@@ -696,8 +720,8 @@
         }
       },
       "fimDescida": {
-        "y": 16282,
-        "max": 16282,
+        "y": 16255,
+        "max": 16255,
         "chegouAoFim": true
       },
       "fimSubida": {
@@ -826,7 +850,7 @@
         }
       },
       "procedimentos": {
-        "top": 2651.046875,
+        "top": 2624.40625,
         "pin": false,
         "altura": 5539.09375,
         "viewportH": 5539.09375,
@@ -840,9 +864,9 @@
       "consulta": {
         "desktopDisplay": "none",
         "mobileDisplay": "block",
-        "desktopTop": 3136,
+        "desktopTop": 3110,
         "desktopAltura": 0,
-        "mobileTop": 8162.140625
+        "mobileTop": 8135.5
       },
       "galeria": {
         "rolavel": true,
@@ -890,16 +914,22 @@
       "carregadorSaiu": true,
       "hero": {
         "imagens": 0,
-        "fallbacksNoDom": 0,
-        "svgArte": true,
+        "fallbackEls": 0,
+        "gotaMidia": 0,
+        "gota3d": true,
+        "canvasGota": true,
+        "canvasCount": 1,
+        "cenaOpacidade": "1",
+        "gotaOpacidade": "1",
+        "gotaAltura": 336,
         "requisicoesFallback": []
       },
       "estadoInicial": {
         "noJs": false,
         "comMovimento": true,
-        "gota3d": false,
-        "canvasGota": false,
-        "alturaDoc": 17005,
+        "gota3d": true,
+        "canvasGota": true,
+        "alturaDoc": 16978,
         "overflowInicial": 0,
         "headerAltura": "64px"
       },
@@ -913,8 +943,8 @@
         }
       },
       "fimDescida": {
-        "y": 16205,
-        "max": 16205,
+        "y": 16178,
+        "max": 16178,
         "chegouAoFim": true
       },
       "fimSubida": {
@@ -1043,7 +1073,7 @@
         }
       },
       "procedimentos": {
-        "top": 2610.046875,
+        "top": 2583.40625,
         "pin": false,
         "altura": 5482.578125,
         "viewportH": 5482.578125,
@@ -1057,9 +1087,9 @@
       "consulta": {
         "desktopDisplay": "none",
         "mobileDisplay": "block",
-        "desktopTop": 3136,
+        "desktopTop": 3109,
         "desktopAltura": 0,
-        "mobileTop": 8064.625
+        "mobileTop": 8037.984375
       },
       "galeria": {
         "rolavel": true,
@@ -1110,7 +1140,7 @@
         "saindo": false,
         "roleProgresso": "progressbar",
         "rotulo": "Nácar — carregando o site",
-        "valor": 50,
+        "valor": 40,
         "minimo": "0",
         "maximo": "100",
         "status": "Carregando o site.",
@@ -1136,7 +1166,7 @@
         "saindo": false,
         "roleProgresso": "progressbar",
         "rotulo": "Nácar — carregando o site",
-        "valor": 50,
+        "valor": 40,
         "minimo": "0",
         "maximo": "100",
         "status": "Carregando o site.",
@@ -1187,9 +1217,12 @@
       },
       "sumiu": true,
       "metricas": {
-        "inicio": 234.79999999981374,
-        "fim": 3599.0999999996275,
-        "duracaoMs": 3364
+        "inicio": 262.89999999990687,
+        "fim": 3814.600000000093,
+        "duracaoMs": 3552,
+        "gota3dEm": 2844.600000000093,
+        "saindoEm": 3004.1999999999534,
+        "classeSaindo": "carregador carregador--saindo"
       },
       "depois": {
         "carregadorPresente": false,
@@ -1200,7 +1233,12 @@
         ],
         "sessao": "1",
         "heroImgs": 0,
-        "heroSvg": true,
+        "gotaMidia": 0,
+        "fallbackEls": 0,
+        "gota3d": true,
+        "canvasGota": true,
+        "cenaOpacidade": "1",
+        "gotaOpacidade": "1",
         "heroTextoOpacidade": "1",
         "overflow": 0
       },
@@ -1212,10 +1250,17 @@
         "metricas": {
           "inicio": null,
           "fim": null,
-          "duracaoMs": null
+          "duracaoMs": null,
+          "gota3dEm": 1505.8999999999069,
+          "saindoEm": null,
+          "classeSaindo": null
         },
         "heroImgs": 0,
-        "heroSvg": true
+        "fallbackEls": 0,
+        "gotaMidia": 0,
+        "gota3d": true,
+        "canvasGota": true,
+        "cenaOpacidade": "1"
       },
       "console": {
         "erros": [],
@@ -1228,18 +1273,24 @@
       "apareceu": true,
       "sumiu": true,
       "metricas": {
-        "inicio": 271.6000000005588,
-        "fim": 2877.2999999998137,
-        "duracaoMs": 2606
+        "inicio": 277.30000000004657,
+        "fim": 2958.0999999998603,
+        "duracaoMs": 2681,
+        "gota3dEm": null,
+        "saindoEm": 1797.5,
+        "classeSaindo": "carregador carregador--saindo"
       },
       "estado": {
         "gota3d": false,
         "canvas": false,
+        "canvasTotalHero": 0,
+        "gotaMidia": 0,
+        "gotaCenaFilhos": 0,
+        "fallbackEls": 0,
+        "arteEl": false,
         "heroImgs": 0,
-        "heroSvg": true,
-        "arteOpacidade": "1",
-        "arteAltura": 476,
         "textoOpacidade": "1",
+        "paragrafoOpacidade": "1",
         "carregadorPresente": false,
         "inertesRestantes": [
           "menu-mobile"
@@ -1270,16 +1321,23 @@
       },
       "sumiu": true,
       "metricas": {
-        "inicio": 264.59999999962747,
-        "fim": 1468,
-        "duracaoMs": 1203
+        "inicio": 228.19999999995343,
+        "fim": 1465.5,
+        "duracaoMs": 1237,
+        "gota3dEm": 924,
+        "saindoEm": 1124.0999999998603,
+        "classeSaindo": "carregador carregador--simples carregador--saindo"
       },
       "depois": {
         "comMovimento": false,
-        "gota3d": false,
+        "gota3d": true,
+        "canvasGota": true,
+        "cenaOpacidade": "1",
+        "gotaOpacidade": "1",
+        "gotaMidia": 0,
+        "fallbackEls": 0,
         "heroImgs": 0,
-        "heroSvg": true,
-        "arteOpacidade": "1",
+        "textoOpacidade": "1",
         "carregadorPresente": false,
         "htmlAtivo": false,
         "corpoBusy": null,
@@ -1292,44 +1350,69 @@
       }
     },
     "redeLenta": {
+      "cacheLimpo": true,
+      "throttle": {
+        "latency": 120,
+        "downloadThroughput": 460800,
+        "uploadThroughput": 122880
+      },
       "apareceu": true,
+      "viuMeio": true,
       "meio": {
         "presente": true,
         "classe": "carregador",
         "saindo": false,
-        "valor": 62,
-        "pct": "62%",
+        "valor": 38,
+        "pct": "38%",
         "rotulo": "Nácar — carregando o site",
         "corpoBusy": "true"
       },
-      "reqFontes": 3,
-      "atingiu100": true,
+      "reqThree": 1,
+      "reqFalhas": 0,
       "sumiu": true,
       "metricas": {
-        "inicio": 226.1000000005588,
-        "fim": 3815.7999999998137,
-        "duracaoMs": 3590
+        "inicio": 702.1999999999534,
+        "fim": 3627.899999999907,
+        "duracaoMs": 2926,
+        "gota3dEm": 1933.3999999999069,
+        "saindoEm": 2510.6999999999534,
+        "classeSaindo": "carregador carregador--saindo"
       },
       "depois": {
         "carregadorPresente": false,
         "fontesStatus": "loaded",
         "manropePronta": true,
         "heroImgs": 0,
-        "heroSvg": true,
-        "arteOpacidade": "1",
-        "gota3d": false,
+        "gotaMidia": 0,
+        "fallbackEls": 0,
+        "gota3d": true,
+        "canvasGota": true,
+        "cenaOpacidade": "1",
+        "gotaOpacidade": "1",
+        "textoOpacidade": "1",
         "sessao": "1",
         "inertesRestantes": [
           "menu-mobile"
         ],
         "htmlAtivo": false,
         "corpoBusy": null,
-        "overflow": 0
+        "overflow": 0,
+        "recursos": {
+          "total": 8,
+          "comTransferencia": 8,
+          "three": {
+            "nome": "three.module-BCiSV13w.js",
+            "transferSize": 187465,
+            "encodedBodySize": 187165,
+            "durationMs": 619
+          }
+        }
       },
       "console": {
         "erros": [],
         "pageErrors": []
-      }
+      },
+      "requisicoesFallback": []
     },
     "limite": {
       "apareceu": true,
@@ -1337,39 +1420,91 @@
       "saida": {
         "classe": "carregador carregador--saindo",
         "status": "Abrindo o site.",
-        "valor": 62
+        "valor": 40
       },
       "sumiu": true,
-      "metricas": {
-        "inicio": 293.5,
-        "fim": 4237.299999999814,
-        "duracaoMs": 3944
+      "metricasAntes": {
+        "inicio": 303.80000000004657,
+        "fim": 4175.399999999907,
+        "duracaoMs": 3872,
+        "gota3dEm": null,
+        "saindoEm": 3784.8000000000466,
+        "classeSaindo": "carregador carregador--saindo"
+      },
+      "antes": {
+        "carregadorPresente": false,
+        "htmlAtivo": false,
+        "corpoBusy": null,
+        "inertesRestantes": [
+          "menu-mobile"
+        ],
+        "sessao": "1",
+        "gota3d": false,
+        "canvasGota": false,
+        "gotaCenaFilhos": 0,
+        "gotaMidia": 0,
+        "fallbackEls": 0,
+        "heroImgs": 0,
+        "textoOpacidade": "1",
+        "paragrafoOpacidade": "1",
+        "overflow": 0
+      },
+      "gotaTardia": true,
+      "fadeInicio": {
+        "gota3d": true,
+        "canvasGota": true,
+        "cenaOpacidade": "0",
+        "transicao": "0.9s",
+        "transicaoCompleta": "opacity 0.9s"
+      },
+      "fadeMeio": {
+        "cenaOpacidade": "0.924802"
+      },
+      "metricasDepois": {
+        "inicio": 303.80000000004657,
+        "fim": 4175.399999999907,
+        "duracaoMs": 3872,
+        "gota3dEm": 6024.800000000047,
+        "saindoEm": 3784.8000000000466,
+        "classeSaindo": "carregador carregador--saindo"
       },
       "depois": {
         "carregadorPresente": false,
         "htmlAtivo": false,
         "corpoBusy": null,
-        "sessao": "1",
-        "heroImgs": 0,
-        "heroSvg": true,
-        "arteOpacidade": "1",
         "inertesRestantes": [
           "menu-mobile"
         ],
+        "gota3d": true,
+        "canvasGota": true,
+        "cenaOpacidade": "1",
+        "gotaOpacidade": "1",
+        "gotaMidia": 0,
+        "fallbackEls": 0,
+        "heroImgs": 0,
+        "textoOpacidade": "1",
         "overflow": 0
       },
       "console": {
         "erros": [],
         "pageErrors": []
-      }
+      },
+      "requisicoesFallback": []
     }
   },
   "reduced": {
     "reduced-1366": {
+      "nome": "reduced-1366",
+      "tamanho": "1366x768",
       "carregadorSaiu": true,
       "estado": {
         "comMovimento": false,
-        "gota3d": false,
+        "gota3d": true,
+        "canvasGota": true,
+        "cenaOpacidade": "1",
+        "gotaOpacidade": "1",
+        "gotaMidia": 0,
+        "fallbackEls": 0,
         "pinSpacer": false,
         "consultaDesktop": "none",
         "consultaMobile": "block",
@@ -1380,8 +1515,8 @@
         "menuVisivel": false,
         "docH": 18101,
         "heroImagens": 0,
-        "heroSvg": true,
-        "heroArteOpacidade": "1"
+        "alturaGota": 476,
+        "gotaEstatica": true
       },
       "faq": [
         {
@@ -1409,10 +1544,17 @@
       "erros": []
     },
     "reduced-390": {
+      "nome": "reduced-390",
+      "tamanho": "390x844",
       "carregadorSaiu": true,
       "estado": {
         "comMovimento": false,
-        "gota3d": false,
+        "gota3d": true,
+        "canvasGota": true,
+        "cenaOpacidade": "1",
+        "gotaOpacidade": "1",
+        "gotaMidia": 0,
+        "fallbackEls": 0,
         "pinSpacer": false,
         "consultaDesktop": "none",
         "consultaMobile": "block",
@@ -1421,10 +1563,10 @@
         "opacityPalavra": "1",
         "animacoesCss": [],
         "menuVisivel": true,
-        "docH": 18442,
+        "docH": 18415,
         "heroImagens": 0,
-        "heroSvg": true,
-        "heroArteOpacidade": "1"
+        "alturaGota": 354,
+        "gotaEstatica": true
       },
       "faq": [
         {

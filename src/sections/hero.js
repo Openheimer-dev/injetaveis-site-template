@@ -1,5 +1,4 @@
 import { esc, splitPalavras } from '../lib/dom.js';
-import { arteGotaHtml } from './hero-arte.js';
 
 const seta = `
   <svg class="botao__seta" viewBox="0 0 18 12" width="18" height="12" aria-hidden="true" focusable="false">
@@ -47,13 +46,11 @@ export function renderHero(config) {
             <p class="hero__aviso">${escudo}<span>${esc(hero.aviso)}</span></p>
           </div>
 
-          <figure class="hero__gota" data-hero-gota>
+          <div class="hero__gota" data-hero-gota aria-hidden="true">
             <div class="hero__gota-palco">
-              <div class="hero__gota-arte" data-gota-arte aria-hidden="true">${arteGotaHtml()}</div>
-              <div class="hero__gota-cena" data-gota-cena aria-hidden="true"></div>
+              <div class="hero__gota-cena" data-gota-cena></div>
             </div>
-            <figcaption class="hero__gota-legenda legenda-ilustrativa">${esc(hero.legendaGota)}</figcaption>
-          </figure>
+          </div>
         </div>
 
         <div class="hero__rodape">

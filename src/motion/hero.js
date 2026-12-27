@@ -17,7 +17,6 @@ export function entrarHeroi() {
     .fromTo(q('.hero__paragrafo'), { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 1 }, 0.42)
     .fromTo(qa('.hero__acoes, .hero__aviso'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08 }, 0.55)
     .fromTo(q('.hero__gota'), { autoAlpha: 0, yPercent: 5, scale: 0.95 }, { autoAlpha: 1, yPercent: 0, scale: 1, duration: 1.5 }, 0.25)
-    .fromTo(q('.hero__gota-legenda'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.95)
     .fromTo(q('.hero__rodape'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out' }, 0.85);
 
   return tl;

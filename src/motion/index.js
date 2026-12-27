@@ -21,18 +21,20 @@ const REDUZIR = '(prefers-reduced-motion: reduce)';
 /**
  * Ponto único de inicialização do movimento.
  * - `semReducao`: revelações leves em qualquer tamanho de tela.
- * - `desktop`: hero com cortina, Lenis + GSAP no mesmo ticker, gota WebGL,
- *   parallax e cabeçalho que se esconde ao descer.
+ * - `desktop`: hero com cortina, Lenis + GSAP no mesmo ticker, parallax e
+ *   cabeçalho que se esconde ao descer.
  * - `pin`: travessia horizontal dos procedimentos e troca de cenas da consulta.
- * Com `prefers-reduced-motion: reduce`, nada disso é criado.
+ * A gota 3D do hero é inicializada à parte, em todos os tamanhos: com
+ * `prefers-reduced-motion: reduce`, renderiza um único frame parado.
  */
 export function iniciarMovimento(config, { quandoRevelar } = {}) {
   ScrollTrigger.config({ ignoreMobileResize: true });
   const estado = { lenis: null };
   const mm = gsap.matchMedia();
   const liberarHeroi = quandoRevelar || Promise.resolve();
+  const reduzir = window.matchMedia(REDUZIR).matches;
 
-  // Resolve quando a tentativa da gota 3D termina (ou quando ela não se aplica)
+  // Resolve quando a tentativa da gota 3D termina (primeiro frame, falha ou indisponibilidade)
   let resolverGota;
   const quandoGota3d = new Promise((resolve) => {
     resolverGota = resolve;
@@ -44,12 +46,28 @@ export function iniciarMovimento(config, { quandoRevelar } = {}) {
     resolverGota(situacao);
   };
 
+  // ---- Gota líquida em Three.js: único elemento visual do palco do hero.
+  //      Roda em qualquer largura quando há WebGL2; em reduce, frame parado.
+  if (config.efeitos.gota3d) {
+    const container = document.querySelector('[data-gota-cena]');
+    const palco = document.querySelector('[data-hero]');
+    if (container && palco) {
+      iniciarGotaLiquida({ container, palco, parado: reduzir })
+        .then((ctrl) => decidirGota(ctrl ? 'ok' : 'indisponivel'))
+        .catch((erro) => {
+          console.warn('[Nácar] Gota 3D indisponível; o hero segue sem o elemento visual.', erro);
+          decidirGota('falha');
+        });
+    } else {
+      decidirGota('indisponivel');
+    }
+  } else {
+    decidirGota('ignorado');
+  }
+
   mm.add({ semReducao: SEM_REDUCAO, desktop: DESKTOP, pin: PIN }, (ctx) => {
     const { semReducao, desktop, pin } = ctx.conditions;
-    if (!semReducao) {
-      decidirGota('ignorado');
-      return;
-    }
+    if (!semReducao) return;
 
     document.documentElement.classList.add('com-movimento');
     const limpezas = [];
@@ -95,35 +113,6 @@ export function iniciarMovimento(config, { quandoRevelar } = {}) {
     motionGaleria({ desktop });
     motionFaq();
     motionContatoRodape({ desktop });
-
-    // ---- Gota líquida em Three.js (somente desktop qualificado; base em SVG/CSS)
-    if (desktop && config.efeitos.gota3d) {
-      let controlador = null;
-      let cancelado = false;
-      const container = document.querySelector('[data-gota-cena]');
-      const palco = document.querySelector('[data-hero]');
-      iniciarGotaLiquida({ container, palco })
-        .then((ctrl) => {
-          if (cancelado) {
-            ctrl?.destruir();
-            decidirGota('cancelado');
-            return;
-          }
-          controlador = ctrl;
-          decidirGota(ctrl ? 'ok' : 'indisponivel');
-        })
-        .catch((erro) => {
-          console.warn('[Nácar] Gota 3D indisponível; a arte vetorial em SVG/CSS segue no lugar.', erro);
-          decidirGota('falha');
-        });
-      limpezas.push(() => {
-        cancelado = true;
-        controlador?.destruir();
-        controlador = null;
-      });
-    } else {
-      decidirGota('ignorado');
-    }
 
     // ---- Recalcula medidas depois que as fontes assentam
     let refreshCancelado = false;
@@ -205,8 +194,6 @@ export function iniciarMovimento(config, { quandoRevelar } = {}) {
   // ---- Trava/libera rolagem para o lightbox
   const travarScroll = () => estado.lenis?.stop();
   const liberarScroll = () => estado.lenis?.start();
-
-  if (window.matchMedia(REDUZIR).matches) decidirGota('ignorado');
 
   return { estado, travarScroll, liberarScroll, quandoGota3d };
 }

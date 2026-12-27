@@ -2,12 +2,15 @@
 //  Tela de carregamento — Nácar
 // ----------------------------------------------------------------------------
 //  Aparece só na primeira visita da sessão (sessionStorage) e só com JS.
-//  O progresso acompanha tarefas reais (fontes, imagens do hero e gota 3D):
-//    • mínimo de 1,2 s e máximo de 4 s entre aparecer e sair;
+//  O progresso acompanha tarefas reais (fontes locais e gota 3D do hero):
+//    • mínimo de 1,2 s; a saída só começa depois do primeiro frame da gota;
+//    • teto de 4 s para esperar a gota — estourou/falhou, o site abre sem ela,
+//      com só fundo e texto; se a gota chegar depois, entra com fade;
 //    • qualquer falha conta como etapa encerrada — nunca prende o site;
-//    • com prefers-reduced-motion, vira uma versão estática com fade.
-//  A saída expande a gota até cobrir a tela e chama `quandoRevelar` para a
-//  entrada do hero começar por baixo, emendando as duas animações.
+//    • com prefers-reduced-motion, o carregador vira versão estática com fade
+//      e a gota 3D do hero mostra o mesmo frame parado.
+//  A saída expande a gota do carregador até cobrir a tela e chama
+//  `quandoRevelar` para a entrada do hero começar por baixo.
 // ============================================================================
 
 import gsap from 'gsap';
@@ -19,8 +22,10 @@ const MIN_MS = 1200;
 const MAX_MS = 4000;
 const SAIDA_MS = 1100;
 const SAIDA_SIMPLES_MS = 340;
+const SAIDA_FORCADA_MS = 280;
 const MARGEM_SAIDA_MS = 100;
-const PESOS = { fontes: 38, imagens: 12, gota3d: 50 };
+const MARGEM_SEGURANCA_MS = 450;
+const PESOS = { fontes: 40, gota3d: 60 };
 
 function jaVisitou() {
   try {
@@ -54,25 +59,6 @@ export async function carregarFontes() {
     await Promise.allSettled(rostos.map((rosto) => document.fonts.load(rosto, 'Nácar você 0123456789')));
   }
   await document.fonts.ready;
-}
-
-/** Aguarda as imagens do escopo (o hero) carregarem ou falharem — nunca rejeita. */
-export function aguardarImagens(raiz = document) {
-  const imagens = raiz ? [...raiz.querySelectorAll('img')] : [];
-  return Promise.allSettled(
-    imagens.map((img) => {
-      if (img.complete) return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
-      return new Promise((resolve) => {
-        const fim = () => {
-          img.removeEventListener('load', fim);
-          img.removeEventListener('error', fim);
-          resolve();
-        };
-        img.addEventListener('load', fim, { once: true });
-        img.addEventListener('error', fim, { once: true });
-      });
-    }),
-  );
 }
 
 function gotaSvgHtml() {
@@ -293,9 +279,16 @@ export function criarCarregador(config) {
       return;
     }
 
+    // Perto do teto de 4 s, encurta o tween final para a saída começar com
+    // folga suficiente e a tela ainda sair do DOM dentro do prazo.
+    let duracao = 0.55;
+    if (tarefasProntas && alvoAtual >= 100) {
+      const sobra = inicio + MAX_MS - MARGEM_SEGURANCA_MS - duracaoSaida - performance.now();
+      duracao = Math.min(0.55, Math.max(0.12, sobra / 1000));
+    }
     animacaoProgresso = gsap.to(estado, {
       valor: alvoAtual,
-      duration: 0.55,
+      duration: duracao,
       ease: 'power2.out',
       overwrite: true,
       onUpdate: () => renderProgresso(estado.valor),
@@ -328,6 +321,7 @@ export function criarCarregador(config) {
     alvosInert.forEach((el) => {
       if (el.isConnected) el.removeAttribute('inert');
     });
+    revelar();
     const pendentes = finalizadores;
     finalizadores = [];
     pendentes.forEach((fn) => fn());
@@ -344,11 +338,28 @@ export function criarCarregador(config) {
     if (status) status.textContent = forcada ? 'Abrindo o site.' : 'Site pronto.';
 
     if (reduzir) {
+      const restante = Math.max(0, inicio + MAX_MS - performance.now());
+      const escala = forcada ? 1 : Math.min(1, Math.max(0.25, (restante - MARGEM_SAIDA_MS) / duracaoSaida));
       requestAnimationFrame(() => {
         raiz.style.opacity = '0';
         revelar();
       });
-      timerFinal = window.setTimeout(finalizar, duracaoSaida);
+      timerFinal = window.setTimeout(finalizar, forcada ? SAIDA_FORCADA_MS : duracaoSaida * escala);
+      return;
+    }
+
+    // WebGL falhou ou passou de 4 s: abre o site na hora, sem nada no lugar da
+    // gota, e faz um fade curto da tela de carregamento.
+    if (forcada) {
+      const fade = gsap.to(raiz, {
+        autoAlpha: 0,
+        duration: SAIDA_FORCADA_MS / 1000,
+        ease: 'power2.inOut',
+        onComplete: finalizar,
+      });
+      animacoes.push(fade);
+      revelar();
+      timerFinal = window.setTimeout(finalizar, SAIDA_FORCADA_MS + MARGEM_SAIDA_MS);
       return;
     }
 
@@ -385,9 +396,16 @@ export function criarCarregador(config) {
       .add(revelar, 0.56)
       .to(raiz, { autoAlpha: 0, duration: 0.52, ease: 'power2.inOut' }, 0.58);
 
+    // Se a gota ficou pronta perto do teto de 4 s, comprime a saída para o
+    // site abrir dentro do prazo sem cortar o primeiro frame já renderizado.
+    const restante = Math.max(0, inicio + MAX_MS - performance.now());
+    const alvoFinal = Math.max(0, restante - MARGEM_SEGURANCA_MS);
+    const escala = Math.min(1, Math.max(0.2, alvoFinal / SAIDA_MS));
+    if (escala < 1) linhaTempo.timeScale(1 / escala);
+
     // Rede de segurança: mesmo que o ticker do GSAP atrase (aba em segundo
     // plano, aparelho lento), a tela sai do DOM dentro do teto de 4 s.
-    timerFinal = window.setTimeout(finalizar, SAIDA_MS + MARGEM_SAIDA_MS);
+    timerFinal = window.setTimeout(finalizar, alvoFinal);
   }
 
   // ---- Entrada e ambiente (somente sem redução de movimento)
@@ -450,10 +468,15 @@ export function criarCarregador(config) {
     });
   }
 
-  // Progresso inicial e limite máximo: mesmo que alguma etapa trave, a tela sai
+  // Progresso inicial e teto de 4 s: se a gota 3D não renderizou o primeiro
+  // frame a tempo, o hero é revelado sem nada no lugar dela (só fundo e
+  // texto) e a tela sai em fade curto. O prazo é contado a partir da entrada
+  // em tela e reserva o fade + margem, para o DOM sair até os 4 s. Se a gota
+  // chegar depois, entra com transição de opacidade.
   renderProgresso(0);
-  const reservaSaida = reduzir ? duracaoSaida : duracaoSaida + MARGEM_SAIDA_MS;
-  timerMaximo = window.setTimeout(() => iniciarSaida(true), Math.max(0, MAX_MS - reservaSaida));
+  const reservaForcada = SAIDA_FORCADA_MS + MARGEM_SAIDA_MS + 140;
+  const prazoForcado = Math.max(0, inicio + MAX_MS - reservaForcada - performance.now());
+  timerMaximo = window.setTimeout(() => iniciarSaida(true), prazoForcado);
 
   return {
     quandoRevelar,

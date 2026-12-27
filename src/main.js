@@ -33,7 +33,7 @@ import { renderContato } from './sections/contato.js';
 import { renderRodape } from './sections/rodape.js';
 import { iniciarMovimento } from './motion/index.js';
 import { initFaq } from './motion/faq.js';
-import { criarCarregador, carregarFontes, aguardarImagens } from './motion/carregador.js';
+import { criarCarregador, carregarFontes } from './motion/carregador.js';
 
 /** Injeta a paleta de config.cores como variáveis CSS na raiz. */
 function aplicarCores(cores) {
@@ -113,7 +113,6 @@ function montar() {
   initFaq();
 
   const fontes = carregador ? carregarFontes() : null;
-  const imagensHero = carregador ? aguardarImagens(document.querySelector('[data-hero]')) : null;
 
   const movimento = iniciarMovimento(config, { quandoRevelar });
 
@@ -122,7 +121,6 @@ function montar() {
     movimento.travarScroll();
     carregador.acompanhar({
       fontes,
-      imagens: imagensHero,
       gota3d: movimento.quandoGota3d,
     });
   }

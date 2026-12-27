@@ -130,7 +130,7 @@ const p1 = `<section class="folio folio--capa">
       <h1 class="capa__titulo">Manual do site<br><em>Nácar.</em></h1>
       <p class="capa__linha">O que foi construído, como rodar, como personalizar e o que foi — de fato — testado.</p>
       <div class="capa__meta">
-        <span>26 de dezembro de 2026</span>
+        <span>27 de dezembro de 2026</span>
         <span>Repositório privado: Openheimer-dev/injetaveis-site-template</span>
       </div>
       <div class="capa__visual">
@@ -168,7 +168,7 @@ const p2 = folio(
         <dt>Idioma</dt><dd>Português do Brasil (pt-BR)</dd>
         <dt>Stack</dt><dd>Vite + JavaScript puro, carregador com GSAP, GSAP + ScrollTrigger, Lenis e Three.js</dd>
         <dt>Fontes</dt><dd>Instrument Serif + Manrope, locais (@fontsource)</dd>
-        <dt>Imagens</dt><dd>16 ilustrativas em AVIF/WebP; gota do hero em SVG/CSS + Three.js</dd>
+        <dt>Imagens</dt><dd>16 ilustrativas em AVIF/WebP; gota do hero só em Three.js (WebGL2), sem fallback visual</dd>
         <dt>Build</dt><dd>CSS ${build.css} kB · app JS ${build.js} kB · Three.js ${build.three} kB (sob demanda)</dd>
         <dt>QA</dt><dd>5 viewports + carregador (${qtdCenariosCarregador} cenários) + reduced motion + sem JS · ${qtdPrints} prints</dd>
       </dl>
@@ -183,7 +183,7 @@ const p3 = folio(
   `${cabeca('01 · Entrega', 'O site por inteiro,<br><em>seção por seção.</em>', 'Uma página longa com nove blocos principais, cabeçalho fixo e rodapé. Todo o HTML das seções nasce de <code>src/config.js</code>, então conteúdo e estrutura ficam separados.')}
   <div class="mapa">
     <article class="mapa__item"><span>Cabeçalho</span><p>Marca, navegação por âncoras e CTA “Agendar avaliação”. No desktop, esconde ao descer e reaparece ao subir; abaixo de 1080 px vira menu em tela cheia.</p></article>
-    <article class="mapa__item"><span>Hero</span><p>Headline em duas linhas com itálico, CTAs, aviso de avaliação individual e a gota de sérum. No desktop, a gota ganha versão 3D em Three.js; em mobile, reduce ou sem WebGL, entra a arte vetorial SVG/CSS. Na primeira visita da sessão, a tela de carregamento revela o hero com um progresso real.</p></article>
+    <article class="mapa__item"><span>Hero</span><p>Headline em duas linhas com itálico, CTAs, aviso de avaliação individual e a gota de sérum como único elemento visual. A gota 3D em Three.js (WebGL2) roda em qualquer largura; em <code>prefers-reduced-motion</code> aparece parada. Sem WebGL ou se o primeiro frame não chega em 4 s, o hero abre só com fundo e texto, sem SVG, imagem ou canvas alternativo; uma gota tardia entra com fade. Na primeira visita da sessão, o carregamento espera o primeiro frame da gota antes de sair.</p></article>
     <article class="mapa__item"><span>01 · Sobre</span><p>Manifesto em duas partes, quatro princípios (escuta, individualidade, transparência, continuidade) e duas imagens editoriais.</p></article>
     <article class="mapa__item"><span>02 · Procedimentos</span><p>Toxina botulínica, preenchimento, bioestimuladores e skinbooster. Cada painel traz “O que é” e “O que conversar na avaliação”. No desktop, uma travessia horizontal conduzida pelo scroll.</p></article>
     <article class="mapa__item"><span>03 · Como funciona a consulta</span><p>Quatro etapas — Escuta, Avaliação, Plano e Acompanhamento. No desktop, as cenas trocam no mesmo palco; no mobile, viram uma lista vertical.</p></article>
@@ -238,7 +238,7 @@ const p4 = folio(
     ${img('public/images/proc-toxina-640.webp', 'Frasco transparente e seringa sobre travertino com fita vinho', 'corte')}
     ${img('public/images/espaco-recepcao-640.webp', 'Recepção curva em gesso osso com espelho de latão', 'corte')}
   </div>
-  <p class="legenda-faixa">16 imagens ilustrativas geradas na Fase 2 · gota do hero em arte vetorial SVG/CSS + Three.js</p>`
+  <p class="legenda-faixa">16 imagens ilustrativas geradas na Fase 2 · gota do hero em Three.js (WebGL2), sem fallback</p>`
 );
 
 const p5 = folio(
@@ -274,12 +274,12 @@ const p5 = folio(
       <div class="subtitulo">Requisitos e observações</div>
       ${lista([
         '<b>Node.js 20+</b> e npm (o projeto foi montado e testado com Node 22.23.5 e npm 10.9.9).',
-        '<b>Navegador moderno</b> com ES modules, AVIF/WebP e WebGL2 (a gota 3D só ativa no desktop sem redução de movimento).',
+        '<b>Navegador moderno</b> com ES modules, AVIF/WebP e WebGL2 (a gota 3D roda em qualquer largura; em reduced motion, como frame parado).',
         '<b>Chromium/Chrome</b> para <code>npm run qa</code> e <code>npm run pdf</code>, via <code>playwright-core</code>. Aponte <code>CHROME_BINARY</code> para o executável. O <code>qa</code> aceita <code>QA_URL</code> para testar outra URL.',
         '<b>ImageMagick 7</b> com delegados AVIF (libheif) e WebP para reotimizar imagens. O comando pode ser indicado em <code>MAGICK</code>.',
         'O script de QA usa o preview em <code>http://127.0.0.1:4173/</code>; rode <code>npm run build</code> antes para testar o build novo.',
       ], 'lista--compacta')}
-      <div class="nota"><b>Deploy:</b> a prévia está publicada no Cloudflare Workers em <code>https://injetaveis-site-template.mi-c-openheimer.workers.dev</code> com <code>noindex, nofollow</code> (meta e <code>X-Robots-Tag</code>). Verificada em 26/12/2026 em desktop (1366) e celular (390): 16/16 imagens, carregador em 2,6 s e 2,1 s, reduced em 1,2 s, 0 erros de console. No site final, preencha <code>marca.urlPublica</code> e remova o <code>noindex</code>.</div>
+      <div class="nota"><b>Deploy:</b> a prévia está publicada no Cloudflare Workers em <code>https://injetaveis-site-template.mi-c-openheimer.workers.dev</code> com <code>noindex, nofollow</code> (meta, <code>X-Robots-Tag</code> e <code>robots.txt</code>). No site final, preencha <code>marca.urlPublica</code> e remova o <code>noindex</code>.</div>
     </div>
   </div>
   <div class="subtitulo">Estrutura de arquivos</div>
@@ -288,7 +288,7 @@ const p5 = folio(
     'vite.config.js             build estático (target es2022)',
     'src/config.js              ← TODO o conteúdo, cores, contatos, serviços e imagens',
     'src/main.js                injeta cores/SEO; orquestra carregador, seções e movimento',
-    'src/sections/*.js          HTML de cada seção (11 arquivos, inclui hero-arte.js)',
+    'src/sections/*.js          HTML de cada seção (10 arquivos; hero sem imagem ou arte de fallback)',
     'src/motion/*.js            carregador, GSAP, ScrollTrigger, Lenis, Three.js, FAQ, lightbox (12)',
     'src/styles/*.css           tokens, fontes, base, carregador e estilos por seção (14)',
     'src/lib/dom.js             utilitários: <picture> AVIF/WebP, href seguro, escape',
@@ -359,7 +359,7 @@ const p7 = folio(
   <table class="tabela tabela--compacta">
     <thead><tr><th>Onde editar</th><th>O que você encontra</th></tr></thead>
     <tbody>
-      <tr><td><code>marca</code> e <code>hero</code></td><td>Nome, título da página, descrição SEO, kicker, cidade, duas linhas da headline, parágrafo, CTAs, aviso e legenda da arte vetorial da gota (<code>legendaGota</code>).</td></tr>
+      <tr><td><code>marca</code> e <code>hero</code></td><td>Nome, título da página, descrição SEO, kicker, cidade, duas linhas da headline, parágrafo, CTAs e aviso de avaliação individual.</td></tr>
       <tr><td><code>sobre</code></td><td>Headline, dois parágrafos, quatro princípios (título + texto), palavra de fundo e legendas das imagens.</td></tr>
       <tr><td><code>procedimentos.itens</code></td><td>Quatro objetos com número, nome, resumo, “O que é” e lista “O que conversar na avaliação”. A ordem aqui é a ordem da travessia e dos cartões.</td></tr>
       <tr><td><code>consulta.etapas</code></td><td>Quatro objetos com número, título, texto, pontos e rótulo da imagem (Escuta, Avaliação, Plano, Acompanhamento).</td></tr>
@@ -416,7 +416,7 @@ const imagensTabela = [
 
 const p8 = folio(
   8,
-  `${cabeca('06 · Personalizar', 'Imagens: trocar<br><em>sem quebrar o layout.</em>', 'As 16 imagens ilustrativas estão em <code>public/images</code>, em AVIF e WebP, com uma versão de 640 px e outra mestra (até 1200 px). O elemento <code>&lt;picture&gt;</code> escolhe o formato e o tamanho; as proporções são ajustadas por CSS com <code>object-fit: cover</code>. O hero não tem imagem de fallback: a gota é arte vetorial SVG/CSS (e cena 3D quando disponível).')}
+  `${cabeca('06 · Personalizar', 'Imagens: trocar<br><em>sem quebrar o layout.</em>', 'As 16 imagens ilustrativas estão em <code>public/images</code>, em AVIF e WebP, com uma versão de 640 px e outra mestra (até 1200 px). O elemento <code>&lt;picture&gt;</code> escolhe o formato e o tamanho; as proporções são ajustadas por CSS com <code>object-fit: cover</code>. O hero não usa imagem nem fallback visual: seu único elemento visual é a gota 3D em Three.js (WebGL2), com frame parado em reduced motion e palco só com fundo e texto quando não há WebGL ou a cena excede 4 s.')}
   <table class="tabela tabela--mini">
     <thead><tr><th>Arquivo-base (<code>public/images/&lt;base&gt;-640|mestra.ext</code>)</th><th>Onde aparece</th><th>Mestra</th></tr></thead>
     <tbody>${imagensTabela}</tbody>
@@ -429,13 +429,13 @@ const p8 = folio(
         <li>Rode <code>npm run otimizar-imagens</code>: o script gera <code>-640</code> e a mestra limitada a 1200 px em AVIF (qualidade 52) e WebP (qualidade 82), e refaz <code>og-cover.jpg</code> (1200×630) a partir da recepção.</li>
         <li>Atualize <code>largura</code>, <code>altura</code>, <code>larguras</code> e <code>alt</code> em <code>config.imagens</code> e revise as legendas e os textos alternativos.</li>
         <li>Novos nomes também funcionam: mude o campo <code>base</code> em <code>config.imagens</code> (ex.: <code>/images/minha-foto</code>) e os arquivos gerados.</li>
-        <li>A gota do hero não usa foto: é desenhada em SVG/CSS em <code>src/sections/hero-arte.js</code> e ganha versão Three.js no desktop.</li>
+        <li>A gota do hero não usa foto nem arte alternativa: é uma cena Three.js (<code>src/motion/hero-liquid.js</code>) carregada por <code>import()</code> dinâmico em qualquer largura com WebGL2; em <code>reduce</code>, renderiza um único frame parado.</li>
       </ol>
     </div>
     <div class="cartao">
       <div class="cartao__rotulo">Boas práticas já embutidas</div>
       ${lista([
-        'Fontes locais com <code>preload</code>; hero sem imagem de fallback (arte SVG inline com <code>width</code>/<code>height</code> e legenda acessível).',
+        'Fontes locais com <code>preload</code>; hero sem imagem nem fallback visual (só a gota 3D em canvas WebGL2).',
         'Imagens com <code>loading="lazy"</code>, <code>decoding="async"</code>, <code>srcset</code>/<code>sizes</code> e <code>alt</code> descritivo.',
         'Toda imagem ilustrativa tem legenda visível e textos alternativos que descrevem a cena.',
         'Maior AVIF: 57,1 KB; maior WebP: 89,8 KB (medição da Fase 2, bem abaixo das metas de 250 KB e 350 KB).',
@@ -449,15 +449,15 @@ const p9 = folio(
   9,
   `${cabeca('07 · Movimento', 'Movimento que serve<br><em>à história.</em>', 'A coreografia usa GSAP + ScrollTrigger + Lenis no mesmo ticker e Three.js apenas onde faz sentido: a gota do hero. Uma tela de carregamento própria abre a primeira visita e emenda na entrada do hero. Nada de scroll sequestrado: cada efeito é conduzido pelo scroll e se solta sozinho.')}
   <div class="grade-mov">
-    <article><span>Carregador + entrada</span><p>Na primeira visita da sessão, uma tela de carregamento cobre o site com a gota que se forma e enche, ondas, nome letra a letra e porcentagem ligada a tarefas reais (fontes, imagens do hero e gota 3D), com mínimo de 1,2 s e teto de 4 s. A saída expande a gota e chama a revelação do hero; depois, header, headline e CTAs entram em timeline GSAP.</p></article>
-    <article><span>Hero + cortina</span><p>No desktop sem redução, o hero ganha um pin de <code>200svh</code> com palco sticky; a seção “Sobre” sobe por cima com <code>margin-top: -100svh</code>. A gota 3D em Three.js é carregada por <code>import('three')</code> dinâmico, só com WebGL2 disponível; fora disso, entra a arte vetorial da gota em SVG/CSS inline, sem requisição de imagem.</p></article>
+    <article><span>Carregador + entrada</span><p>Na primeira visita da sessão, uma tela de carregamento cobre o site com a gota que se forma e enche, ondas, nome letra a letra e porcentagem ligada a tarefas reais (fontes locais e gota 3D), com mínimo de 1,2 s e teto de 4 s. Ela só sai depois que a gota 3D renderiza o primeiro frame (ou estoura o teto, deixando o hero só com fundo e texto); a saída expande a gota e chama a revelação do hero. Se a gota chegar depois, entra com fade de opacidade.</p></article>
+    <article><span>Hero + cortina</span><p>No desktop sem redução, o hero ganha um pin de <code>200svh</code> com palco sticky; a seção “Sobre” sobe por cima com <code>margin-top: -100svh</code>. A gota 3D em Three.js é o único elemento visual do hero, em qualquer largura: carregada por <code>import('three')</code> dinâmico com WebGL2 disponível, renderiza um único frame parado em <code>prefers-reduced-motion</code> e não tem SVG, CSS, imagem ou canvas alternativo. Sem WebGL ou primeiro frame além de 4 s, o palco fica vazio (só fundo e texto), e uma cena tardia entra com fade.</p></article>
     <article><span>Procedimentos</span><p>A partir de 1024 px e sem redução, o ScrollTrigger prende <code>[data-proc-viewport]</code> e desliza os quatro painéis na horizontal: <code>end: '+=' + round(distância × 0,85)</code> e tween de <code>x</code> até <code>-distância</code>. A barra inferior troca de tema (osso, areia, vinho, argila) e herda <code>--tema-texto</code> para manter o contraste.</p></article>
     <article><span>Consulta</span><p>No desktop, a seção tem <code>400svh</code> e um palco sticky sem pin do GSAP; as quatro etapas se substituem no mesmo lugar com wipe por <code>clip-path</code>. A trilha preenche com <code>scaleX</code> e é sincronizada aos nós: o nó aceso e a etapa visível contam sempre a mesma etapa.</p></article>
     <article><span>Galeria + lightbox</span><p>Grade editorial de 12 colunas no desktop; abaixo de 900 px, trilha horizontal com <code>scroll-snap</code>. O lightbox em <code>&lt;dialog&gt;</code> abre no item clicado, navega com setas e botões, fecha com Esc ou clique fora, devolve o foco e trava a rolagem do body.</p></article>
-    <article><span>FAQ + rolagem e reduced motion</span><p>Acordeão com botões <code>aria-expanded</code>/<code>aria-controls</code>, painel <code>hidden</code> e altura animada pelo GSAP. Lenis só em <code>min-width: 900px</code> sem redução, com <code>autoRaf: false</code> no ticker do GSAP; no mobile, rolagem nativa. Com <code>reduce</code>, Lenis, 3D, pins, timelines e animações CSS desligam, e o carregador vira versão simples com fade.</p></article>
+    <article><span>FAQ + rolagem e reduced motion</span><p>Acordeão com botões <code>aria-expanded</code>/<code>aria-controls</code>, painel <code>hidden</code> e altura animada pelo GSAP. Lenis só em <code>min-width: 900px</code> sem redução, com <code>autoRaf: false</code> no ticker do GSAP; no mobile, rolagem nativa. Com <code>reduce</code>, Lenis, pins, timelines e animações CSS desligam, e o carregador vira versão simples com fade; a gota 3D do hero renderiza apenas um frame parado.</p></article>
   </div>
   <div class="faixa-prints">
-    ${fotoLegenda('explicacao/prints/carregador-1366-01-carregando.jpg', 'Tela de carregamento no desktop 1366 com a gota e 50% de progresso', 'Carregador · 1366×768 · progresso real em 50%', 'foto-legenda--w16')}
+    ${fotoLegenda('explicacao/prints/carregador-1366-01-carregando.jpg', 'Tela de carregamento no desktop 1366 com a gota e 40% de progresso', 'Carregador · 1366×768 · progresso real em 40%', 'foto-legenda--w16')}
     ${fotoLegenda('explicacao/prints/desktop-1366-01-hero.jpg', 'Hero no desktop 1366 com gota 3D e título', 'Hero · 1366×768 · gota 3D ativa', 'foto-legenda--w16')}
   </div>`
 );
@@ -479,9 +479,9 @@ const p10 = folio(
       'Rótulos em caixa alta com espaçamento generoso e tamanho de fonte legível; nenhuma informação depende só de cor.',
     ], 'lista--compacta')}</article>
     <article class="cartao"><div class="cartao__rotulo">Movimento e mídia</div>${lista([
-      '<code>prefers-reduced-motion: reduce</code> desliga Lenis, Three.js, pins, timelines e animações CSS e troca o carregador por uma versão simples com fade; FAQ, lightbox e menu continuam funcionando.',
+      '<code>prefers-reduced-motion: reduce</code> desliga Lenis, pins, timelines e animações CSS e troca o carregador por uma versão simples com fade; a gota 3D do hero renderiza um único frame parado (sem loop nem ponteiro); FAQ, lightbox e menu continuam funcionando.',
       'Carregador com <code>role="progressbar"</code> (valor 0–100), <code>role="status"</code> em <code>aria-live</code> e conteúdo visual marcado com <code>aria-hidden</code>; sem JS, ele não é inserido.',
-      'Imagens em <code>&lt;picture&gt;</code> com AVIF/WebP, <code>srcset</code>, dimensões explícitas e <code>alt</code> descritivo; hero com arte SVG + legenda acessível.',
+      'Imagens em <code>&lt;picture&gt;</code> com AVIF/WebP, <code>srcset</code>, dimensões explícitas e <code>alt</code> descritivo; o hero não tem imagem nem arte alternativa — só a gota 3D em canvas WebGL2 (fundo e texto quando não há WebGL).',
       'Sem carrossel automático, sem vídeo em autoplay e sem conteúdo piscando.',
     ], 'lista--compacta')}</article>
     <article class="cartao"><div class="cartao__rotulo">Semântica e SEO</div>${lista([
@@ -517,7 +517,7 @@ const p11 = folio(
       <div class="subtitulo">Rolagem e carregamento</div>
       ${lista([
         'Página percorrida do topo ao fim e de volta ao topo em passos, checando overflow horizontal e rolagem lateral.',
-        'Todas as 16 imagens visíveis carregadas em cada viewport; na galeria, 5/5 após percorrer a grade ou a trilha horizontal; hero com 0 <code>&lt;img&gt;</code> e arte SVG presente.',
+        'Todas as 16 imagens visíveis carregadas em cada viewport; na galeria, 5/5 após percorrer a grade ou a trilha horizontal; hero com 0 <code>&lt;img&gt;</code>, 0 elemento de fallback e gota 3D presente em todos os 5 viewports.',
         'Sem erros, avisos ou exceções de console e sem requisições falhas; nenhuma requisição do antigo fallback do hero.',
         'Âncoras internas com destino; cabeçalho esconde ao descer e reaparece ao subir nos dois desktops.',
       ], 'lista--compacta')}
@@ -528,16 +528,16 @@ const p11 = folio(
         'Skip link pelo primeiro Tab; FAQ por clique e Enter (um aberto por vez); lightbox abre, navega, fecha com Esc e clique fora, devolve foco e restaura o scroll.',
         'Menu mobile abre com foco no próprio menu e body travado, fecha com Esc devolvendo foco, navega por link e restaura o body; <code>inert</code> fica no menu fechado (820, 390 e 360 px).',
         'Contraste AA e alvos de toque: 0 falhas em todos os viewports.',
-        'Reduced motion em 1366 e 390: sem <code>com-movimento</code>, sem 3D, sem pin, sem animações CSS; FAQ funcional; carregador simples com fade.',
+        'Reduced motion em 1366 e 390: sem <code>com-movimento</code>, sem pin, sem animações CSS; gota 3D presente como frame único parado, FAQ funcional e carregador simples com fade.',
         'Sem JS: aviso <code>.aviso-js</code> visível, 0 seções montadas e nenhum carregador inserido.',
       ], 'lista--compacta')}
     </div>
   </div>
   <div class="resultado">
     <div>
-      <div class="resultado__rotulo">Resultado da 3ª rodada (com carregador)</div>
+      <div class="resultado__rotulo">Resultado da rodada final (hero só com gota 3D)</div>
       <div class="resultado__titulo">Nenhum problema automático encontrado.</div>
-      <p>Carregador: 1ª visita ${durCarregador.primeira} (progresso travado em 50% com o chunk 3D retido), sem WebGL ${durCarregador.semWebgl}, reduced ${durCarregador.reduzido}, rede lenta ${durCarregador.redeLenta} (62% com fontes retidas) e teto forçado ${durCarregador.limite} — todos dentro de 1,2–4 s, com sessão repetida sem carregador. Também passaram <b>reduced-1366</b>, <b>reduced-390</b> e <b>sem JS</b>: 16/16 imagens carregadas nos dois primeiros, 0 erros e 0 overflow.</p>
+      <p>Carregador: 1ª visita ${durCarregador.primeira} (chunk 3D retido em 40% até o primeiro frame; recarga na mesma sessão não repete), sem WebGL ${durCarregador.semWebgl} (hero só com fundo e texto), reduced ${durCarregador.reduzido} (gota 3D parada), rede lenta com cache limpo ${durCarregador.redeLenta} (three baixado do zero) e teto forçado ${durCarregador.limite} (palco vazio; gota tardia entra com fade de 0,9 s) — todos dentro de 1,2–4 s, 0 overflow e 0 erros de console. Também passaram <b>reduced-1366</b>, <b>reduced-390</b> e <b>sem JS</b>: 16/16 imagens carregadas nos dois primeiros, 0 erros e 0 overflow.</p>
     </div>
     <div class="resultado__selo">QA<br>OK</div>
   </div>`
@@ -557,6 +557,7 @@ const p12 = folio(
       <tr><td>Links do rodapé com 24 px</td><td>Ficavam no limite mínimo de alvo</td><td><b>CSS real:</b> <code>inline-flex</code> + <code>min-height: 24px</code></td></tr>
       <tr><td>Erro no resumo do QA</td><td><code>ReferenceError</code> (<code>v</code> fora de escopo)</td><td>Variável corrigida no loop de resumo</td></tr>
       <tr><td>Duração do carregador subestimada</td><td>MutationObserver rodava depois da montagem síncrona</td><td>Medição no <code>prepend</code>/<code>remove</code> + tempo contado da entrada em tela</td></tr>
+      <tr><td>Hero tinha fallback visual</td><td>Direção definiu que o único elemento visual do hero é a gota 3D</td><td>Removidos imagem, SVG/CSS e <code>hero-arte.js</code>; palco vazio sem WebGL ou após 4 s; gota parada em <code>reduce</code>; carregador espera o primeiro frame</td></tr>
       <tr><td>Faixa de 15 px na borda</td><td><code>scrollbar-gutter: stable</code> no html</td><td>Removido; o overlay cobre <code>100vw × 100dvh</code></td></tr>
     </tbody>
   </table>
@@ -588,12 +589,12 @@ const p13 = `<section class="folio folio--prints">
   <div class="conteudo">
     ${cabeca('11 · O site em imagens', 'Como ficou,<br><em>de verdade.</em>')}
     <div class="prints-topo">
-      ${fotoLegenda('explicacao/prints/carregador-1366-01-carregando.jpg', 'Tela de carregamento no desktop 1366 com a gota em 50%', 'Carregador · 1366×768 · progresso real', 'prints-w')}
+      ${fotoLegenda('explicacao/prints/carregador-1366-01-carregando.jpg', 'Tela de carregamento no desktop 1366 com a gota em 40%', 'Carregador · 1366×768 · progresso real', 'prints-w')}
       ${fotoLegenda('explicacao/prints/desktop-1366-01-hero.jpg', 'Hero no desktop 1366 com gota 3D', 'Hero · 1366×768', 'prints-w')}
     </div>
     ${fotoLegenda('explicacao/prints/desktop-1920-03-procedimentos-painel.jpg', 'Procedimento 01 no pin em 1920', 'Procedimentos no pin · 1920×1080 · tema osso', 'prints-wide')}
     <div class="prints-mobile">
-      ${fotoLegenda('explicacao/prints/carregador-390-01-rede-lenta.jpg', 'Carregador no celular 390 em rede lenta (62%)', 'Carregador · 390×844', 'prints-m')}
+      ${fotoLegenda('explicacao/prints/carregador-390-01-rede-lenta.jpg', 'Carregador no celular 390 durante o carregamento em rede lenta com cache limpo', 'Carregador · 390×844 · rede lenta', 'prints-m')}
       ${fotoLegenda('explicacao/prints/mobile-390-01-hero.jpg', 'Hero no celular 390', 'Hero · 390×844', 'prints-m')}
       ${fotoLegenda('explicacao/prints/mobile-390-00-menu-mobile.jpg', 'Menu mobile aberto', 'Menu · 390×844', 'prints-m')}
       ${fotoLegenda('explicacao/prints/mobile-390-06-galeria.jpg', 'Galeria em trilha no celular', 'Galeria · 390×844', 'prints-m')}
@@ -620,7 +621,7 @@ const p14 = folio(
       <div class="cartao">
         <div class="cartao__rotulo">2 · Imagens</div>
         <ul class="checks">
-          <li>Trocar as 16 imagens ilustrativas pelas fotos reais da profissional e do espaço (com autorização de uso); a gota do hero é arte vetorial SVG/CSS e não tem imagem a trocar.</li>
+          <li>Trocar as 16 imagens ilustrativas pelas fotos reais da profissional e do espaço (com autorização de uso); a gota do hero é só a cena 3D em WebGL2 e não tem imagem a trocar.</li>
           <li>Rodar <code>npm run otimizar-imagens</code> e revisar <code>config.imagens</code> (dimensões e <code>alt</code>).</li>
           <li>Conferir a nova capa <code>og-cover.jpg</code> e o retrato da profissional.</li>
         </ul>
@@ -632,7 +633,7 @@ const p14 = folio(
         <ul class="checks">
           <li>Rodar <code>npm run build</code> e depois <code>npm run qa</code> contra o build novo.</li>
           <li>Testar em aparelhos reais (iOS/Android) e em Safari, Chrome e Firefox atuais — o QA foi feito só em Chromium headless.</li>
-          <li>Conferir a gota 3D e o desempenho em uma máquina comum e em rede móvel; ver a arte SVG com WebGL desativado e sem JavaScript.</li>
+          <li>Conferir a gota 3D e o desempenho em uma máquina comum e em rede móvel; ver o hero só com fundo e texto com WebGL desativado e sem JavaScript.</li>
           <li>Testar o carregador na 1ª visita e em rede lenta, recarregar na mesma sessão (não deve repetir) e conferir o teto de 4 s.</li>
           <li>Testar teclado, leitor de tela e zoom do navegador.</li>
           <li>Publicar o conteúdo de <code>dist/</code> (inclui <code>_headers</code>) e, no site final, remover <code>noindex, nofollow</code> de <code>index.html</code>, <code>public/_headers</code> e <code>robots.txt</code>.</li>

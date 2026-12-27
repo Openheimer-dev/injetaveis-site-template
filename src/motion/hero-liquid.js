@@ -1,6 +1,7 @@
 // Gota líquida perolada do hero — Three.js com shader de SDF.
-// Carregada só quando o dispositivo qualifica (desktop, sem reduce, WebGL2).
-// Se qualquer etapa falhar, a arte vetorial em CSS/SVG do hero continua visível.
+// Único elemento visual do palco do hero: carregada em qualquer largura com
+// WebGL2. Em prefers-reduced-motion, renderiza um único frame parado.
+// Se qualquer etapa falhar, o hero fica só com fundo e texto (sem fallback).
 
 const VERTEX = /* glsl */ `
 varying vec2 vUv;
@@ -133,7 +134,7 @@ function suportaWebGL2() {
   }
 }
 
-export async function iniciarGotaLiquida({ container, palco }) {
+export async function iniciarGotaLiquida({ container, palco, parado = false }) {
   if (!container || !palco || !suportaWebGL2()) return null;
 
   const THREE = await import('three');
@@ -146,7 +147,7 @@ export async function iniciarGotaLiquida({ container, palco }) {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   } catch (erro) {
-    console.warn('[Nácar] WebGL indisponível; usando a arte vetorial do hero.', erro);
+    console.warn('[Nácar] WebGL indisponível; o hero segue sem o elemento visual.', erro);
     return null;
   }
 
@@ -231,46 +232,24 @@ export async function iniciarGotaLiquida({ container, palco }) {
     estado.ativo = !document.hidden;
   };
 
-  const observador = new IntersectionObserver(
-    (entradas) => {
-      estado.visivel = entradas[0]?.isIntersecting ?? true;
-    },
-    { threshold: 0.01 },
-  );
-  observador.observe(container);
-
+  let observador = null;
   const observadorTamanho = new ResizeObserver(() => {
+    if (estado.destruido) return;
     medir();
+    if (parado) renderer.render(cena, camera);
   });
-  observadorTamanho.observe(container);
 
-  window.addEventListener('pointermove', aoMoverPonteiro, { passive: true });
-  document.addEventListener('visibilitychange', aoMudarVisibilidade);
-
-  const aoPerderContexto = (ev) => {
-    ev.preventDefault();
-    // Mantém a arte vetorial como base e encerra o loop
-    controlador.destruir();
-  };
-  canvas.addEventListener('webglcontextlost', aoPerderContexto, false);
-
-  medir();
-  // Primeiro quadro antes de aparecer (evita piscar sem a gota)
-  renderer.render(cena, camera);
-  palco.classList.add('com-gota-3d');
-  ultimo = performance.now();
-  rafId = requestAnimationFrame(desenhar);
-
+  let aoPerderContexto = null;
   const controlador = {
     destruir() {
       if (estado.destruido) return;
       estado.destruido = true;
       cancelAnimationFrame(rafId);
-      observador.disconnect();
+      observador?.disconnect();
       observadorTamanho.disconnect();
       window.removeEventListener('pointermove', aoMoverPonteiro);
       document.removeEventListener('visibilitychange', aoMudarVisibilidade);
-      canvas.removeEventListener('webglcontextlost', aoPerderContexto);
+      if (aoPerderContexto) canvas.removeEventListener('webglcontextlost', aoPerderContexto);
       geometria.dispose();
       material.dispose();
       renderer.dispose();
@@ -278,6 +257,49 @@ export async function iniciarGotaLiquida({ container, palco }) {
       palco.classList.remove('com-gota-3d');
     },
   };
+
+  aoPerderContexto = (ev) => {
+    ev.preventDefault();
+    // Sem fallback: encerra a cena e deixa o hero só com fundo e texto
+    controlador.destruir();
+  };
+  canvas.addEventListener('webglcontextlost', aoPerderContexto, false);
+
+  // Renderiza e só consideramos pronto depois que o primeiro frame foi
+  // efetivamente pintado (dois rAFs): o carregador aguarda esse sinal.
+  try {
+    medir();
+    if (parado) {
+      // Frame único e parado: sem loop, sem ponteiro, sem mudança de tempo
+      uniforms.uTime.value = 0;
+      uniforms.uMouse.value.set(0, 0);
+    }
+    renderer.render(cena, camera);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  } catch (erro) {
+    controlador.destruir();
+    throw erro;
+  }
+  if (estado.destruido) return null;
+
+  palco.classList.add('com-gota-3d');
+  observadorTamanho.observe(container);
+
+  if (!parado) {
+    observador = new IntersectionObserver(
+      (entradas) => {
+        estado.visivel = entradas[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.01 },
+    );
+    observador.observe(container);
+
+    window.addEventListener('pointermove', aoMoverPonteiro, { passive: true });
+    document.addEventListener('visibilitychange', aoMudarVisibilidade);
+
+    ultimo = performance.now();
+    rafId = requestAnimationFrame(desenhar);
+  }
 
   return controlador;
 }

@@ -4,15 +4,17 @@
 //  Roda em Chromium (Playwright) nos 5 tamanhos pedidos, rolando para baixo e
 //  para cima, e verifica: console, overflow horizontal, imagens, âncoras,
 //  FAQ, lightbox, menu mobile, cabeçalho, contraste AA, alvos de toque,
-//  tela de carregamento (primeira visita da sessão, progresso real em rede
-//  lenta, teto de 4 s, sem WebGL, reduced motion), prefers-reduced-motion e
-//  ausência de JavaScript. Salva prints em explicacao/prints e o relatório
-//  em explicacao/qa-report.json.
+//  hero só com a gota 3D (sem fallback algum), tela de carregamento (primeira
+//  visita, progresso real, espera do primeiro frame, teto de 4 s, sem WebGL,
+//  WebGL > 4 s e fade tardio, reduced motion com gota parada), rede lenta
+//  com cache limpo, prefers-reduced-motion e ausência de JavaScript. Salva
+//  prints em explicacao/prints e o relatório em explicacao/qa-report.json.
 //
 //  Uso (no host): CHROME_BINARY=... node scripts/qa.mjs
 // ============================================================================
 
 import { chromium } from 'playwright-core';
+import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -32,9 +34,17 @@ const relatorio = { executadoEm: new Date().toISOString(), url: URL, viewports: 
 
 const ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
-// Mede no relógio da própria página quando o carregador entra e sai do DOM
+// Mede no relógio da própria página quando o carregador entra e sai do DOM,
+// quando a gota 3D ganha o primeiro frame e quando a saída começa.
 const fnMetricasCarregador = () => {
-  window.__metricasCarregador = { inicio: null, fim: null, duracaoMs: null };
+  window.__metricasCarregador = {
+    inicio: null,
+    fim: null,
+    duracaoMs: null,
+    gota3dEm: null,
+    saindoEm: null,
+    classeSaindo: null,
+  };
   const m = window.__metricasCarregador;
   const marcarInicio = () => {
     if (m.inicio === null) m.inicio = performance.now();
@@ -45,30 +55,53 @@ const fnMetricasCarregador = () => {
       m.duracaoMs = Math.round(m.fim - m.inicio);
     }
   };
+  const marcarEstados = () => {
+    if (m.gota3dEm === null && document.querySelector('[data-hero].com-gota-3d')) {
+      m.gota3dEm = performance.now();
+    }
+    const c = document.querySelector('[data-carregador]');
+    if (c && m.saindoEm === null && c.classList.contains('carregador--saindo')) {
+      m.saindoEm = performance.now();
+      m.classeSaindo = c.className;
+    }
+  };
   // Mede no instante real da inserção/remoção (o MutationObserver só roda
   // depois que todo o script síncrono de montagem termina, o que subestimaria
   // a duração em ~150 ms).
   const prependOriginal = Element.prototype.prepend;
   Element.prototype.prepend = function prepend(...nos) {
     const resultado = prependOriginal.apply(this, nos);
-    if (nos.some((n) => n?.nodeType === 1 && n.hasAttribute?.('data-carregador'))) marcarInicio();
+    if (nos.some((n) => n?.nodeType === 1 && n.hasAttribute?.('data-carregador'))) {
+      marcarInicio();
+      marcarEstados();
+    }
     return resultado;
   };
   const removeOriginal = Element.prototype.remove;
   Element.prototype.remove = function remove() {
     const eraCarregador = this?.nodeType === 1 && this.hasAttribute?.('data-carregador');
     const resultado = removeOriginal.call(this);
-    if (eraCarregador) marcarFim();
+    if (eraCarregador) {
+      marcarFim();
+      marcarEstados();
+    }
     return resultado;
   };
-  // Rede de segurança caso o carregador seja removido por outro caminho
+  // Rede de segurança caso o carregador seja removido por outro caminho e
+  // para capturar a classe .com-gota-3d e o início da saída.
   const registrar = () => {
     const c = document.querySelector('[data-carregador]');
     if (c) marcarInicio();
     else marcarFim();
+    marcarEstados();
   };
   try {
-    new MutationObserver(registrar).observe(document, { childList: true, subtree: true });
+    new MutationObserver(registrar).observe(document, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class'],
+    });
   } catch {
     // Observador indisponível: o teste ainda mede pelo DOM.
   }
@@ -288,17 +321,28 @@ for (const v of VIEWPORTS) {
   await page.evaluate(() => document.fonts?.ready);
   await page.waitForTimeout(1800);
 
-  r.hero = await page.evaluate((fallbacks) => ({
-    imagens: document.querySelectorAll('[data-hero] img').length,
-    fallbacksNoDom: document.querySelectorAll('[data-gota-fallback], .hero__gota-fallback, .hero__gota-sombra').length,
-    svgArte: !!document.querySelector('[data-gota-arte] svg.hero__gota-svg'),
-    requisicoesFallback: fallbacks,
-  }), reqFallbackGota);
+  r.hero = await page.evaluate((fallbacks) => {
+    const hero = document.querySelector('[data-hero]');
+    const gota = hero?.querySelector('[data-hero-gota]');
+    const cena = gota?.querySelector('[data-gota-cena]');
+    return {
+      imagens: hero?.querySelectorAll('img').length || 0,
+      fallbackEls: hero?.querySelectorAll('[data-gota-arte], .hero__gota-svg, .hero__gota-legenda, [data-gota-fallback], .hero__gota-fallback, .hero__gota-sombra').length || 0,
+      gotaMidia: gota?.querySelectorAll('img, svg, picture').length || 0,
+      gota3d: hero?.classList.contains('com-gota-3d') || false,
+      canvasGota: !!cena?.querySelector('canvas.hero__gota-canvas'),
+      canvasCount: gota?.querySelectorAll('canvas').length || 0,
+      cenaOpacidade: cena ? getComputedStyle(cena).opacity : null,
+      gotaOpacidade: gota ? getComputedStyle(gota).opacity : null,
+      gotaAltura: gota ? Math.round(gota.getBoundingClientRect().height) : 0,
+      requisicoesFallback: fallbacks,
+    };
+  }, reqFallbackGota);
   r.estadoInicial = await page.evaluate(() => ({
     noJs: document.documentElement.classList.contains('no-js'),
     comMovimento: document.documentElement.classList.contains('com-movimento'),
     gota3d: document.querySelector('[data-hero]')?.classList.contains('com-gota-3d') || false,
-    canvasGota: !!document.querySelector('.hero__gota-cena canvas'),
+    canvasGota: !!document.querySelector('.hero__gota-cena canvas.hero__gota-canvas'),
     alturaDoc: document.documentElement.scrollHeight,
     overflowInicial: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     headerAltura: getComputedStyle(document.documentElement).getPropertyValue('--header-h').trim(),
@@ -584,7 +628,7 @@ for (const v of VIEWPORTS) {
 //  2) prefers-reduced-motion: reduce
 // ---------------------------------------------------------------------------
 for (const cfg of [{ nome: 'reduced-1366', width: 1366, height: 768 }, { nome: 'reduced-390', width: 390, height: 844, movel: true }]) {
-  const r = {};
+  const r = { nome: cfg.nome, tamanho: `${cfg.width}x${cfg.height}` };
   const ctx = await browser.newContext({ viewport: { width: cfg.width, height: cfg.height }, deviceScaleFactor: 1, hasTouch: !!cfg.movel, isMobile: !!cfg.movel, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   const erros = [];
@@ -598,9 +642,17 @@ for (const cfg of [{ nome: 'reduced-1366', width: 1366, height: 768 }, { nome: '
     const cs = (s) => { const el = document.querySelector(s); return el ? getComputedStyle(el).display : null; };
     const primeiroPainel = document.querySelector('.proc-painel__nome .palavra');
     const botaoMenu = document.querySelector('.menu-botao');
+    const hero = document.querySelector('[data-hero]');
+    const gota = hero?.querySelector('[data-hero-gota]');
+    const cena = gota?.querySelector('[data-gota-cena]');
     return {
       comMovimento: document.documentElement.classList.contains('com-movimento'),
-      gota3d: document.querySelector('[data-hero]')?.classList.contains('com-gota-3d') || false,
+      gota3d: hero?.classList.contains('com-gota-3d') || false,
+      canvasGota: !!cena?.querySelector('canvas.hero__gota-canvas'),
+      cenaOpacidade: cena ? getComputedStyle(cena).opacity : null,
+      gotaOpacidade: gota ? getComputedStyle(gota).opacity : null,
+      gotaMidia: gota?.querySelectorAll('img, svg, picture').length || 0,
+      fallbackEls: hero?.querySelectorAll('[data-gota-arte], .hero__gota-svg, .hero__gota-legenda, [data-gota-fallback], .hero__gota-fallback, .hero__gota-sombra').length || 0,
       pinSpacer: !!document.querySelector('.pin-spacer'),
       consultaDesktop: cs('.consulta__desktop'),
       consultaMobile: cs('.consulta__mobile'),
@@ -610,11 +662,26 @@ for (const cfg of [{ nome: 'reduced-1366', width: 1366, height: 768 }, { nome: '
       animacoesCss: document.getAnimations().map((a) => a.animationName).filter(Boolean),
       menuVisivel: botaoMenu ? getComputedStyle(botaoMenu).display !== 'none' : null,
       docH: document.documentElement.scrollHeight,
-      heroImagens: document.querySelectorAll('[data-hero] img').length,
-      heroSvg: !!document.querySelector('[data-gota-arte] svg.hero__gota-svg'),
-      heroArteOpacidade: getComputedStyle(document.querySelector('[data-gota-arte]')).opacity,
+      heroImagens: hero?.querySelectorAll('img').length || 0,
+      alturaGota: gota ? Math.round(gota.getBoundingClientRect().height) : 0,
     };
   });
+  // Gota parada: duas capturas PNG do canvas separadas por 650 ms devem ser idênticas.
+  let gotaEstatica = false;
+  const canvasGota = page.locator('.hero__gota-cena canvas.hero__gota-canvas');
+  if (await canvasGota.count()) {
+    try {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(250);
+      const a = await canvasGota.screenshot({ type: 'png' });
+      await page.waitForTimeout(650);
+      const b = await canvasGota.screenshot({ type: 'png' });
+      gotaEstatica = createHash('sha256').update(a).digest('hex') === createHash('sha256').update(b).digest('hex');
+    } catch {
+      gotaEstatica = false;
+    }
+  }
+  r.estado.gotaEstatica = gotaEstatica;
   // FAQ precisa funcionar sem animação
   await topoDe(page, '.faq', 30);
   await page.locator('[data-faq-botao]').nth(1).click();
@@ -657,12 +724,14 @@ for (const cfg of [{ nome: 'reduced-1366', width: 1366, height: 768 }, { nome: '
 }
 
 // ---------------------------------------------------------------------------
-//  4) Tela de carregamento (primeira visita, progresso real, teto, sem WebGL,
-//     reduced motion e rede lenta)
+//  4) Tela de carregamento (primeira visita, progresso real, saída após o
+//     primeiro frame, teto de 4 s, sem WebGL, reduced motion, rede lenta
+//     com cache limpo e gota 3D atrasada com fade)
 // ---------------------------------------------------------------------------
 {
-  // (a) Desktop: a gota 3D fica presa numa rede simulada; o progresso não
-  //     avança até a tarefa real terminar. Depois recarrega na mesma sessão.
+  // (a) Desktop: o chunk three fica preso; o progresso para no peso das fontes
+  //     (~40%) até a gota 3D renderizar o primeiro frame. Depois recarrega na
+  //     mesma sessão para provar que o carregador não repete.
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
   await ctx.addInitScript(fnMetricasCarregador);
   const page = await ctx.newPage();
@@ -721,8 +790,9 @@ for (const cfg of [{ nome: 'reduced-1366', width: 1366, height: 768 }, { nome: '
     const p = c?.querySelector('[role="progressbar"]');
     if (!c || !p || c.classList.contains('carregador--saindo')) return false;
     const v = Number(p.getAttribute('aria-valuenow'));
-    return v >= 45 && v < 100;
+    return v >= 35 && v < 100;
   }, null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(700);
   const meio = await lerInicial();
   await printCdp(page, 'carregador-1366-01-carregando');
   liberar3d();
@@ -731,37 +801,76 @@ for (const cfg of [{ nome: 'reduced-1366', width: 1366, height: 768 }, { nome: '
   const saida = await lerInicial();
   const sumiu = await esperarFimCarregador(page, 8000);
   const metricas = await page.evaluate(() => window.__metricasCarregador);
-  await page.waitForTimeout(900);
-  const depois = await page.evaluate(() => ({
-    carregadorPresente: !!document.querySelector('[data-carregador]'),
-    htmlClasses: document.documentElement.className,
-    corpoBusy: document.body.getAttribute('aria-busy'),
-    inertesRestantes: [...document.querySelectorAll('[inert]')].map((e) => e.id || e.className),
-    sessao: sessionStorage.getItem('nacar:carregador:visita'),
-    heroImgs: document.querySelectorAll('[data-hero] img').length,
-    heroSvg: !!document.querySelector('[data-gota-arte] svg.hero__gota-svg'),
-    heroTextoOpacidade: getComputedStyle(document.querySelector('.hero__texto')).opacity,
-    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  }));
+  await page.waitForTimeout(800);
+  await page.waitForFunction(() => {
+    const hero = document.querySelector('[data-hero]');
+    const gota = hero?.querySelector('[data-hero-gota]');
+    const cena = gota?.querySelector('[data-gota-cena]');
+    return (
+      hero?.classList.contains('com-gota-3d') &&
+      !!cena?.querySelector('canvas.hero__gota-canvas') &&
+      getComputedStyle(cena).opacity === '1' &&
+      getComputedStyle(gota).opacity === '1'
+    );
+  }, null, { timeout: 5000 }).catch(() => {});
+  const depois = await page.evaluate(() => {
+    const hero = document.querySelector('[data-hero]');
+    const gota = hero?.querySelector('[data-hero-gota]');
+    const cena = gota?.querySelector('[data-gota-cena]');
+    return {
+      carregadorPresente: !!document.querySelector('[data-carregador]'),
+      htmlClasses: document.documentElement.className,
+      corpoBusy: document.body.getAttribute('aria-busy'),
+      inertesRestantes: [...document.querySelectorAll('[inert]')].map((e) => e.id || e.className),
+      sessao: sessionStorage.getItem('nacar:carregador:visita'),
+      heroImgs: hero?.querySelectorAll('img').length || 0,
+      gotaMidia: gota?.querySelectorAll('img, svg, picture').length || 0,
+      fallbackEls: hero?.querySelectorAll('[data-gota-arte], .hero__gota-svg, .hero__gota-legenda, [data-gota-fallback], .hero__gota-fallback, .hero__gota-sombra').length || 0,
+      gota3d: hero?.classList.contains('com-gota-3d') || false,
+      canvasGota: !!cena?.querySelector('canvas.hero__gota-canvas'),
+      cenaOpacidade: cena ? getComputedStyle(cena).opacity : null,
+      gotaOpacidade: gota ? getComputedStyle(gota).opacity : null,
+      heroTextoOpacidade: getComputedStyle(document.querySelector('.hero__texto')).opacity,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
   // Recarrega na mesma sessão: o carregador não deve aparecer de novo
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(1000);
-  const segundaVisita = await page.evaluate(() => ({
-    carregador: !!document.querySelector('[data-carregador]'),
-    htmlAtivo: document.documentElement.classList.contains('carregador-ativo'),
-    corpoBusy: document.body.getAttribute('aria-busy'),
-    sessao: sessionStorage.getItem('nacar:carregador:visita'),
-    metricas: window.__metricasCarregador,
-    heroImgs: document.querySelectorAll('[data-hero] img').length,
-    heroSvg: !!document.querySelector('[data-gota-arte] svg.hero__gota-svg'),
-  }));
+  await page.waitForTimeout(700);
+  await page.waitForFunction(() => {
+    const hero = document.querySelector('[data-hero]');
+    const cena = hero?.querySelector('.hero__gota-cena');
+    return (
+      hero?.classList.contains('com-gota-3d') &&
+      !!cena?.querySelector('canvas.hero__gota-canvas') &&
+      getComputedStyle(cena).opacity === '1'
+    );
+  }, null, { timeout: 5000 }).catch(() => {});
+  const segundaVisita = await page.evaluate(() => {
+    const hero = document.querySelector('[data-hero]');
+    const cena = hero?.querySelector('[data-gota-cena]');
+    return {
+      carregador: !!document.querySelector('[data-carregador]'),
+      htmlAtivo: document.documentElement.classList.contains('carregador-ativo'),
+      corpoBusy: document.body.getAttribute('aria-busy'),
+      sessao: sessionStorage.getItem('nacar:carregador:visita'),
+      metricas: window.__metricasCarregador,
+      heroImgs: hero?.querySelectorAll('img').length || 0,
+      fallbackEls: hero?.querySelectorAll('[data-gota-arte], .hero__gota-svg, .hero__gota-legenda, [data-gota-fallback], .hero__gota-fallback, .hero__gota-sombra').length || 0,
+      gotaMidia: hero?.querySelector('[data-hero-gota]')?.querySelectorAll('img, svg, picture').length || 0,
+      gota3d: hero?.classList.contains('com-gota-3d') || false,
+      canvasGota: !!cena?.querySelector('canvas.hero__gota-canvas'),
+      cenaOpacidade: cena ? getComputedStyle(cena).opacity : null,
+    };
+  });
   relatorio.carregador.primeiraVisita = { apareceu, inicial, meio, reqThree, atingiu100, saida, sumiu, metricas, depois, segundaVisita, console: { erros: [...new Set(erros)], avisos: [...new Set(avisos)], pageErrors: [...new Set(pageErrors)] }, requisicoesFallback: reqFallback };
   await ctx.close();
   console.log('[ok] carregador primeira visita concluído');
 }
 
 {
-  // (b) Sem WebGL: a gota 3D falha, a tarefa encerra e a arte SVG fica no hero
+  // (b) Sem WebGL: a gota 3D falha, o carregador libera o site e o hero fica
+  //     só com fundo e texto — nenhum SVG, imagem ou outro fallback visual.
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
   await ctx.addInitScript(fnMetricasCarregador);
   await ctx.addInitScript(() => {
@@ -782,18 +891,23 @@ for (const cfg of [{ nome: 'reduced-1366', width: 1366, height: 768 }, { nome: '
   const apareceu = await page.waitForSelector('[data-carregador]', { state: 'attached', timeout: 5000 }).then(() => true).catch(() => false);
   const sumiu = await esperarFimCarregador(page, 9000);
   const metricas = await page.evaluate(() => window.__metricasCarregador);
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(1400);
   const estado = await page.evaluate(() => {
+    const hero = document.querySelector('[data-hero]');
+    const gota = hero?.querySelector('[data-hero-gota]');
+    const cena = gota?.querySelector('[data-gota-cena]');
     const arte = document.querySelector('[data-gota-arte]');
-    const svg = arte?.querySelector('svg.hero__gota-svg');
     return {
-      gota3d: document.querySelector('[data-hero]')?.classList.contains('com-gota-3d') || false,
-      canvas: !!document.querySelector('.hero__gota-cena canvas'),
-      heroImgs: document.querySelectorAll('[data-hero] img').length,
-      heroSvg: !!svg,
-      arteOpacidade: arte ? getComputedStyle(arte).opacity : null,
-      arteAltura: arte ? Math.round(arte.getBoundingClientRect().height) : 0,
+      gota3d: hero?.classList.contains('com-gota-3d') || false,
+      canvas: !!cena?.querySelector('canvas'),
+      canvasTotalHero: hero?.querySelectorAll('canvas').length || 0,
+      gotaMidia: gota?.querySelectorAll('img, svg, picture').length || 0,
+      gotaCenaFilhos: cena ? cena.children.length : null,
+      fallbackEls: hero?.querySelectorAll('[data-gota-arte], .hero__gota-svg, .hero__gota-legenda, [data-gota-fallback], .hero__gota-fallback, .hero__gota-sombra').length || 0,
+      arteEl: !!arte,
+      heroImgs: hero?.querySelectorAll('img').length || 0,
       textoOpacidade: getComputedStyle(document.querySelector('.hero__texto')).opacity,
+      paragrafoOpacidade: getComputedStyle(document.querySelector('.hero__paragrafo')).opacity,
       carregadorPresente: !!document.querySelector('[data-carregador]'),
       inertesRestantes: [...document.querySelectorAll('[inert]')].map((e) => e.id || e.className),
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -806,7 +920,8 @@ for (const cfg of [{ nome: 'reduced-1366', width: 1366, height: 768 }, { nome: '
 }
 
 {
-  // (c) Reduced motion: versão simples com fade, sem GSAP/ondas/letras
+  // (c) Reduced motion: carregador em versão simples com fade, sem GSAP/ondas/
+  //     letras; o hero mostra a mesma gota 3D, parada no primeiro frame.
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
   await ctx.addInitScript(fnMetricasCarregador);
   const page = await ctx.newPage();
@@ -843,18 +958,27 @@ for (const cfg of [{ nome: 'reduced-1366', width: 1366, height: 768 }, { nome: '
   const sumiu = await esperarFimCarregador(page, 8000);
   const metricas = await page.evaluate(() => window.__metricasCarregador);
   await page.waitForTimeout(700);
-  const depois = await page.evaluate(() => ({
-    comMovimento: document.documentElement.classList.contains('com-movimento'),
-    gota3d: document.querySelector('[data-hero]')?.classList.contains('com-gota-3d') || false,
-    heroImgs: document.querySelectorAll('[data-hero] img').length,
-    heroSvg: !!document.querySelector('[data-gota-arte] svg.hero__gota-svg'),
-    arteOpacidade: getComputedStyle(document.querySelector('[data-gota-arte]')).opacity,
-    carregadorPresente: !!document.querySelector('[data-carregador]'),
-    htmlAtivo: document.documentElement.classList.contains('carregador-ativo'),
-    corpoBusy: document.body.getAttribute('aria-busy'),
-    sessao: sessionStorage.getItem('nacar:carregador:visita'),
-    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  }));
+  const depois = await page.evaluate(() => {
+    const hero = document.querySelector('[data-hero]');
+    const gota = hero?.querySelector('[data-hero-gota]');
+    const cena = gota?.querySelector('[data-gota-cena]');
+    return {
+      comMovimento: document.documentElement.classList.contains('com-movimento'),
+      gota3d: hero?.classList.contains('com-gota-3d') || false,
+      canvasGota: !!cena?.querySelector('canvas.hero__gota-canvas'),
+      cenaOpacidade: cena ? getComputedStyle(cena).opacity : null,
+      gotaOpacidade: gota ? getComputedStyle(gota).opacity : null,
+      gotaMidia: gota?.querySelectorAll('img, svg, picture').length || 0,
+      fallbackEls: hero?.querySelectorAll('[data-gota-arte], .hero__gota-svg, .hero__gota-legenda, [data-gota-fallback], .hero__gota-fallback, .hero__gota-sombra').length || 0,
+      heroImgs: hero?.querySelectorAll('img').length || 0,
+      textoOpacidade: getComputedStyle(document.querySelector('.hero__texto')).opacity,
+      carregadorPresente: !!document.querySelector('[data-carregador]'),
+      htmlAtivo: document.documentElement.classList.contains('carregador-ativo'),
+      corpoBusy: document.body.getAttribute('aria-busy'),
+      sessao: sessionStorage.getItem('nacar:carregador:visita'),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
   await tirarPrint(page, 'carregador-1366-03-reduced', 100);
   relatorio.carregador.reduzido = { apareceu, inicial, sumiu, metricas, depois, console: { erros: [...new Set(erros)], pageErrors: [...new Set(pageErrors)] } };
   await ctx.close();
@@ -862,93 +986,122 @@ for (const cfg of [{ nome: 'reduced-1366', width: 1366, height: 768 }, { nome: '
 }
 
 {
-  // (d) Rede lenta (mobile, sem 3D): fontes seguradas por 1,3 s; o progresso
-  //     fica abaixo de 100% enquanto a tarefa real não termina.
+  // (d) Rede lenta real (CDP, cache desligado, contexto novo = cache limpo):
+  //     celular 390. O carregador mostra progresso real enquanto o Three.js
+  //     chega pela rede lenta; salvamos print do carregamento e do hero final.
+  const throttle = { latency: 120, downloadThroughput: Math.round(450 * 1024), uploadThroughput: Math.round(120 * 1024) };
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' });
   await ctx.addInitScript(fnMetricasCarregador);
   const page = await ctx.newPage();
+  const client = await ctx.newCDPSession(page);
+  await client.send('Network.enable');
+  await client.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await client.send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: throttle.latency,
+    downloadThroughput: throttle.downloadThroughput,
+    uploadThroughput: throttle.uploadThroughput,
+    connectionType: 'cellular3g',
+  });
   const erros = [];
   const pageErrors = [];
-  let reqFontes = 0;
-  let liberarFontes;
-  let abortarFontes = false;
-  const portaoFontes = new Promise((resolve) => { liberarFontes = resolve; });
+  const reqFallback = [];
+  let reqThree = 0;
+  let reqFalhas = 0;
   page.on('console', (m) => { if (m.type() === 'error') erros.push(m.text().slice(0, 200)); });
   page.on('pageerror', (e) => pageErrors.push(String(e.message).slice(0, 200)));
-  page.on('request', (req) => { if (/\.woff2(\?|$)/.test(req.url())) reqFontes += 1; });
-  await page.route(/\.woff2(\?|$)/, async (route) => {
-    await portaoFontes;
-    if (abortarFontes) await route.abort().catch(() => {});
-    else await route.continue().catch(() => {});
+  page.on('request', (req) => {
+    if (/hero-gota-fallback|gota-fallback/i.test(req.url())) reqFallback.push(req.url().split('/').pop());
+    if (/three\.module-.*\.js$/.test(req.url())) reqThree += 1;
   });
+  page.on('requestfailed', () => { reqFalhas += 1; });
   await page.goto(URL, { waitUntil: 'domcontentloaded' });
   const apareceu = await page.waitForSelector('[data-carregador]', { state: 'attached', timeout: 5000 }).then(() => true).catch(() => false);
-  await page.waitForTimeout(750);
-  const ler = () => page.evaluate(() => {
+  // Captura o estado intermediário no próprio instante em que a condição
+  // aparece (sem espera fixa depois, que poderia pegar a saída já iniciada).
+  const meio = await page.waitForFunction(() => {
     const c = document.querySelector('[data-carregador]');
-    if (!c) return null;
-    const p = c.querySelector('[role="progressbar"]');
+    const p = c?.querySelector('[role="progressbar"]');
+    if (!c || !p || c.classList.contains('carregador--saindo')) return false;
+    const v = Number(p.getAttribute('aria-valuenow'));
+    if (!(v >= 35 && v < 85)) return false;
     return {
       presente: true,
       classe: c.className,
-      saindo: c.classList.contains('carregador--saindo'),
-      valor: Number(p?.getAttribute('aria-valuenow')),
+      saindo: false,
+      valor: v,
       pct: c.querySelector('[data-carregador-porcento]')?.textContent || null,
-      rotulo: p?.getAttribute('aria-label') || null,
+      rotulo: p.getAttribute('aria-label') || null,
       corpoBusy: document.body.getAttribute('aria-busy'),
     };
-  });
-  const meio = await ler();
+  }, null, { timeout: 3500 }).then((h) => h.jsonValue()).catch(() => null);
+  const viuMeio = !!meio;
   await printCdp(page, 'carregador-390-01-rede-lenta');
-  liberarFontes();
-  const atingiu100 = await page.waitForFunction(() => document.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow') === '100', null, { timeout: 5000 }).then(() => true).catch(() => false);
-  await page.waitForSelector('.carregador--saindo', { state: 'attached', timeout: 6000 }).catch(() => {});
-  await printCdp(page, 'carregador-390-02-saindo');
   const sumiu = await esperarFimCarregador(page, 8000);
   const metricas = await page.evaluate(() => window.__metricasCarregador);
-  await page.waitForTimeout(800);
-  const depois = await page.evaluate(() => ({
-    carregadorPresente: !!document.querySelector('[data-carregador]'),
-    fontesStatus: document.fonts?.status || null,
-    manropePronta: !!document.fonts?.check('450 1em Manrope'),
-    heroImgs: document.querySelectorAll('[data-hero] img').length,
-    heroSvg: !!document.querySelector('[data-gota-arte] svg.hero__gota-svg'),
-    arteOpacidade: getComputedStyle(document.querySelector('[data-gota-arte]')).opacity,
-    gota3d: document.querySelector('[data-hero]')?.classList.contains('com-gota-3d') || false,
-    sessao: sessionStorage.getItem('nacar:carregador:visita'),
-    inertesRestantes: [...document.querySelectorAll('[inert]')].map((e) => e.id || e.className),
-    htmlAtivo: document.documentElement.classList.contains('carregador-ativo'),
-    corpoBusy: document.body.getAttribute('aria-busy'),
-    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  }));
-  relatorio.carregador.redeLenta = { apareceu, meio, reqFontes, atingiu100, sumiu, metricas, depois, console: { erros: [...new Set(erros)], pageErrors: [...new Set(pageErrors)] } };
+  await page.waitForTimeout(1300);
+  const depois = await page.evaluate(() => {
+    const hero = document.querySelector('[data-hero]');
+    const gota = hero?.querySelector('[data-hero-gota]');
+    const cena = gota?.querySelector('[data-gota-cena]');
+    const recursos = performance.getEntriesByType('resource').map((r) => ({
+      nome: r.name.split('/').pop().split('?')[0],
+      transferSize: r.transferSize,
+      encodedBodySize: r.encodedBodySize,
+      durationMs: Math.round(r.duration),
+    }));
+    const three = recursos.find((r) => /^three\.module-/.test(r.nome)) || null;
+    return {
+      carregadorPresente: !!document.querySelector('[data-carregador]'),
+      fontesStatus: document.fonts?.status || null,
+      manropePronta: !!document.fonts?.check('450 1em Manrope'),
+      heroImgs: hero?.querySelectorAll('img').length || 0,
+      gotaMidia: gota?.querySelectorAll('img, svg, picture').length || 0,
+      fallbackEls: hero?.querySelectorAll('[data-gota-arte], .hero__gota-svg, .hero__gota-legenda, [data-gota-fallback], .hero__gota-fallback, .hero__gota-sombra').length || 0,
+      gota3d: hero?.classList.contains('com-gota-3d') || false,
+      canvasGota: !!cena?.querySelector('canvas.hero__gota-canvas'),
+      cenaOpacidade: cena ? getComputedStyle(cena).opacity : null,
+      gotaOpacidade: gota ? getComputedStyle(gota).opacity : null,
+      textoOpacidade: getComputedStyle(document.querySelector('.hero__texto')).opacity,
+      sessao: sessionStorage.getItem('nacar:carregador:visita'),
+      inertesRestantes: [...document.querySelectorAll('[inert]')].map((e) => e.id || e.className),
+      htmlAtivo: document.documentElement.classList.contains('carregador-ativo'),
+      corpoBusy: document.body.getAttribute('aria-busy'),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      recursos: { total: recursos.length, comTransferencia: recursos.filter((r) => r.transferSize > 0).length, three },
+    };
+  });
+  await tirarPrint(page, 'rede-lenta-390-02-hero', 100);
+  relatorio.carregador.redeLenta = { cacheLimpo: true, throttle, apareceu, viuMeio, meio, reqThree, reqFalhas, sumiu, metricas, depois, console: { erros: [...new Set(erros)], pageErrors: [...new Set(pageErrors)] }, requisicoesFallback: reqFallback };
   await ctx.close();
-  console.log('[ok] carregador rede lenta concluído');
+  console.log('[ok] carregador rede lenta (CDP, cache limpo) concluído');
 }
 
 {
-  // (e) Teto de 4 s: fontes nunca chegam; o site abre mesmo assim
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' });
+  // (e) Teto de espera de 4 s: o chunk three fica preso além do prazo. O site
+  //     abre com fundo e texto, sem nada no lugar da gota. Ao liberar depois,
+  //     a gota 3D entra com fade de opacidade.
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
   await ctx.addInitScript(fnMetricasCarregador);
   const page = await ctx.newPage();
   const erros = [];
   const pageErrors = [];
-  let liberarFontes;
-  let abortarFontes = false;
-  const portaoFontes = new Promise((resolve) => { liberarFontes = resolve; });
+  const reqFallback = [];
+  let liberar3d;
+  const portao3d = new Promise((resolve) => { liberar3d = resolve; });
   page.on('console', (m) => { if (m.type() === 'error') erros.push(m.text().slice(0, 200)); });
   page.on('pageerror', (e) => pageErrors.push(String(e.message).slice(0, 200)));
-  await page.route(/\.woff2(\?|$)/, async (route) => {
-    await portaoFontes;
-    if (abortarFontes) await route.abort().catch(() => {});
-    else await route.continue().catch(() => {});
+  page.on('request', (req) => { if (/hero-gota-fallback|gota-fallback/i.test(req.url())) reqFallback.push(req.url().split('/').pop()); });
+  await page.route(/three\.module-.*\.js$/, async (route) => {
+    await portao3d;
+    await route.continue().catch(() => {});
   });
   await page.goto(URL, { waitUntil: 'domcontentloaded' });
   const apareceu = await page.waitForSelector('[data-carregador]', { state: 'attached', timeout: 5000 }).then(() => true).catch(() => false);
   const viuSaida = await page.waitForFunction(() => {
     const c = document.querySelector('[data-carregador]');
     return c?.classList.contains('carregador--saindo');
-  }, null, { timeout: 5500 }).then(() => true).catch(() => false);
+  }, null, { timeout: 5200 }).then(() => true).catch(() => false);
   const saida = await page.evaluate(() => {
     const c = document.querySelector('[data-carregador]');
     if (!c) return null;
@@ -956,26 +1109,79 @@ for (const cfg of [{ nome: 'reduced-1366', width: 1366, height: 768 }, { nome: '
     return { classe: c.className, status: c.querySelector('[role="status"]')?.textContent || null, valor: Number(p?.getAttribute('aria-valuenow')) };
   });
   const sumiu = await esperarFimCarregador(page, 6000);
-  const metricas = await page.evaluate(() => window.__metricasCarregador);
-  const depois = await page.evaluate(() => ({
-    carregadorPresente: !!document.querySelector('[data-carregador]'),
-    htmlAtivo: document.documentElement.classList.contains('carregador-ativo'),
-    corpoBusy: document.body.getAttribute('aria-busy'),
-    sessao: sessionStorage.getItem('nacar:carregador:visita'),
-    heroImgs: document.querySelectorAll('[data-hero] img').length,
-    heroSvg: !!document.querySelector('[data-gota-arte] svg.hero__gota-svg'),
-    arteOpacidade: getComputedStyle(document.querySelector('[data-gota-arte]')).opacity,
-    inertesRestantes: [...document.querySelectorAll('[inert]')].map((e) => e.id || e.className),
-    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  }));
-  // Guarda o console antes de abortar as fontes pendentes na limpeza
-  const consoleLimite = { erros: [...new Set(erros)], pageErrors: [...new Set(pageErrors)] };
-  abortarFontes = true;
-  liberarFontes();
-  await page.waitForTimeout(250);
+  const metricasAntes = await page.evaluate(() => window.__metricasCarregador);
+  await page.waitForTimeout(1200);
+  const antes = await page.evaluate(() => {
+    const hero = document.querySelector('[data-hero]');
+    const gota = hero?.querySelector('[data-hero-gota]');
+    const cena = gota?.querySelector('[data-gota-cena]');
+    return {
+      carregadorPresente: !!document.querySelector('[data-carregador]'),
+      htmlAtivo: document.documentElement.classList.contains('carregador-ativo'),
+      corpoBusy: document.body.getAttribute('aria-busy'),
+      inertesRestantes: [...document.querySelectorAll('[inert]')].map((e) => e.id || e.className),
+      sessao: sessionStorage.getItem('nacar:carregador:visita'),
+      gota3d: hero?.classList.contains('com-gota-3d') || false,
+      canvasGota: !!cena?.querySelector('canvas'),
+      gotaCenaFilhos: cena ? cena.children.length : null,
+      gotaMidia: gota?.querySelectorAll('img, svg, picture').length || 0,
+      fallbackEls: hero?.querySelectorAll('[data-gota-arte], .hero__gota-svg, .hero__gota-legenda, [data-gota-fallback], .hero__gota-fallback, .hero__gota-sombra').length || 0,
+      heroImgs: hero?.querySelectorAll('img').length || 0,
+      textoOpacidade: getComputedStyle(document.querySelector('.hero__texto')).opacity,
+      paragrafoOpacidade: getComputedStyle(document.querySelector('.hero__paragrafo')).opacity,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
+  await tirarPrint(page, 'carregador-1366-04-sem-gota-4s', 100);
+  // Libera o chunk depois do prazo: a gota deve entrar com fade suave.
+  liberar3d();
+  const gotaTardia = await page.waitForFunction(() => {
+    const hero = document.querySelector('[data-hero]');
+    const cena = hero?.querySelector('.hero__gota-cena');
+    return hero?.classList.contains('com-gota-3d') && !!cena?.querySelector('canvas.hero__gota-canvas');
+  }, null, { timeout: 8000 }).then(() => true).catch(() => false);
+  const fadeInicio = await page.evaluate(() => {
+    const hero = document.querySelector('[data-hero]');
+    const cena = hero?.querySelector('.hero__gota-cena');
+    return {
+      gota3d: hero?.classList.contains('com-gota-3d') || false,
+      canvasGota: !!cena?.querySelector('canvas.hero__gota-canvas'),
+      cenaOpacidade: cena ? getComputedStyle(cena).opacity : null,
+      transicao: cena ? getComputedStyle(cena).transitionDuration : null,
+      transicaoCompleta: cena ? getComputedStyle(cena).transition : null,
+    };
+  });
+  await page.waitForTimeout(450);
+  const fadeMeio = await page.evaluate(() => {
+    const cena = document.querySelector('[data-hero] .hero__gota-cena');
+    return { cenaOpacidade: cena ? getComputedStyle(cena).opacity : null };
+  });
+  await tirarPrint(page, 'carregador-1366-05-gota-tardia', 50);
+  await page.waitForTimeout(850);
+  const metricasDepois = await page.evaluate(() => window.__metricasCarregador);
+  const depois = await page.evaluate(() => {
+    const hero = document.querySelector('[data-hero]');
+    const gota = hero?.querySelector('[data-hero-gota]');
+    const cena = gota?.querySelector('[data-gota-cena]');
+    return {
+      carregadorPresente: !!document.querySelector('[data-carregador]'),
+      htmlAtivo: document.documentElement.classList.contains('carregador-ativo'),
+      corpoBusy: document.body.getAttribute('aria-busy'),
+      inertesRestantes: [...document.querySelectorAll('[inert]')].map((e) => e.id || e.className),
+      gota3d: hero?.classList.contains('com-gota-3d') || false,
+      canvasGota: !!cena?.querySelector('canvas.hero__gota-canvas'),
+      cenaOpacidade: cena ? getComputedStyle(cena).opacity : null,
+      gotaOpacidade: gota ? getComputedStyle(gota).opacity : null,
+      gotaMidia: gota?.querySelectorAll('img, svg, picture').length || 0,
+      fallbackEls: hero?.querySelectorAll('[data-gota-arte], .hero__gota-svg, .hero__gota-legenda, [data-gota-fallback], .hero__gota-fallback, .hero__gota-sombra').length || 0,
+      heroImgs: hero?.querySelectorAll('img').length || 0,
+      textoOpacidade: getComputedStyle(document.querySelector('.hero__texto')).opacity,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
+  relatorio.carregador.limite = { apareceu, viuSaida, saida, sumiu, metricasAntes, antes, gotaTardia, fadeInicio, fadeMeio, metricasDepois, depois, console: { erros: [...new Set(erros)], pageErrors: [...new Set(pageErrors)] }, requisicoesFallback: reqFallback };
   await ctx.close();
-  relatorio.carregador.limite = { apareceu, viuSaida, saida, sumiu, metricas, depois, console: consoleLimite };
-  console.log('[ok] carregador teto de 4 s concluído');
+  console.log('[ok] carregador teto de 4 s + gota tardia concluído');
 }
 
 // ---------------------------------------------------------------------------
@@ -992,8 +1198,11 @@ for (const [nome, r] of Object.entries(relatorio.viewports)) {
   if (r.console.requisicoesFalhas.length) p.push(`requisições falhas: ${r.console.requisicoesFalhas.join(' | ')}`);
   if (!r.carregadorSaiu) p.push('carregador não saiu do DOM');
   if (r.hero.imagens) p.push(`hero ainda tem ${r.hero.imagens} imagem(ns)`);
-  if (!r.hero.svgArte) p.push('arte SVG do hero ausente');
-  if (r.hero.fallbacksNoDom) p.push('elementos do antigo fallback do hero no DOM');
+  if (r.hero.fallbackEls) p.push('elementos de fallback do hero no DOM');
+  if (r.hero.gotaMidia) p.push(`gota do hero tem ${r.hero.gotaMidia} mídia(s)/SVG de fallback`);
+  if (!r.hero.gota3d || !r.hero.canvasGota || r.hero.canvasCount !== 1) p.push('gota 3D ausente no hero');
+  if (r.hero.cenaOpacidade !== '1') p.push(`gota 3D não visível no hero (opacidade ${r.hero.cenaOpacidade})`);
+  if (r.hero.gotaOpacidade !== '1') p.push(`palco da gota oculto no hero (opacidade ${r.hero.gotaOpacidade})`);
   if (r.hero.requisicoesFallback.length) p.push(`requisições do antigo fallback: ${r.hero.requisicoesFallback.join(', ')}`);
   if (!r.fimDescida.chegouAoFim) p.push('não chegou ao fim rolando');
   if (r.fimSubida.y > 2) p.push(`não voltou ao topo (y=${r.fimSubida.y})`);
@@ -1032,10 +1241,11 @@ for (const [nome, r] of Object.entries(relatorio.reduced)) {
   if (!r.carregadorSaiu) p.push('carregador não saiu do DOM');
   if (r.estado.comMovimento) p.push('com-movimento ativo em reduce');
   if (r.estado.pinSpacer) p.push('pin-spacer presente em reduce');
-  if (r.estado.gota3d) p.push('gota 3D ativa em reduce');
   if (r.estado.heroImagens) p.push('hero ainda tem imagem em reduce');
-  if (!r.estado.heroSvg) p.push('arte SVG do hero ausente em reduce');
-  if (r.estado.heroArteOpacidade !== '1') p.push(`arte do hero não visível em reduce (opacidade ${r.estado.heroArteOpacidade})`);
+  if (r.estado.gotaMidia || r.estado.fallbackEls) p.push('mídia/fallback visual no hero em reduce');
+  if (!r.estado.gota3d || !r.estado.canvasGota) p.push('gota 3D ausente em reduce');
+  if (r.estado.cenaOpacidade !== '1' || r.estado.gotaOpacidade !== '1' || r.estado.alturaGota < 80) p.push(`gota 3D não visível em reduce (cena ${r.estado.cenaOpacidade}, palco ${r.estado.gotaOpacidade}, altura ${r.estado.alturaGota})`);
+  if (!r.estado.gotaEstatica) p.push('gota 3D não ficou parada em reduce');
   if (r.erros.length) p.push(`erros: ${r.erros.join(' | ')}`);
   if (r.imagens.quebradas.length) p.push(`imagens quebradas: ${r.imagens.quebradas.join(', ')}`);
   if (r.contraste.length) p.push(`contraste: ${r.contraste.length}`);
@@ -1062,31 +1272,36 @@ if (!relatorio.semJs.carregadorAusente) resumo.problemas.push('sem JS: carregado
     if (!['pular-link', 'cabecalho', 'conteudo', 'rodape'].every((x) => i.inertes?.includes(x))) p.push('primeira visita: conteúdo não ficou inerte');
     if (i.overflow > 1) p.push(`primeira visita: overflow ${i.overflow}px`);
   } else p.push('primeira visita: estado inicial não lido');
-  if (!pv?.meio || !(pv.meio.valor >= 45 && pv.meio.valor < 100) || pv.meio.saindo) p.push(`primeira visita: progresso não esperou a gota 3D (${JSON.stringify(pv?.meio)})`);
-  if (!pv?.reqThree) p.push('primeira visita: chunk three não foi requisitado');
+  if (!pv?.meio || !(pv.meio.valor >= 35 && pv.meio.valor < 100) || pv.meio.saindo) p.push(`primeira visita: progresso não esperou a gota 3D (${JSON.stringify(pv?.meio)})`);
+  if (!(pv?.reqThree >= 1)) p.push('primeira visita: chunk three não foi requisitado');
   if (!pv?.atingiu100) p.push('primeira visita: progresso não chegou a 100%');
+  if (!pv?.saida?.saindo || pv.saida.status !== 'Site pronto.') p.push(`primeira visita: saída normal inválida (${JSON.stringify(pv?.saida)})`);
   if (!pv?.sumiu) p.push('primeira visita: carregador não saiu do DOM');
-  if (!(pv?.metricas?.duracaoMs >= 1180 && pv?.metricas?.duracaoMs <= 4300)) p.push(`primeira visita: duração fora da janela (${pv?.metricas?.duracaoMs} ms)`);
+  if (!(pv?.metricas?.duracaoMs >= 1180 && pv?.metricas?.duracaoMs <= 4000)) p.push(`primeira visita: duração fora da janela (${pv?.metricas?.duracaoMs} ms)`);
+  if (pv?.metricas?.gota3dEm === null || pv?.metricas?.saindoEm === null || pv?.metricas?.gota3dEm > pv?.metricas?.saindoEm) p.push(`primeira visita: saída não esperou o primeiro frame da gota (gota ${pv?.metricas?.gota3dEm}, saída ${pv?.metricas?.saindoEm})`);
   if (!pv?.depois || pv.depois.carregadorPresente) p.push('primeira visita: carregador ficou no DOM');
   if (pv?.depois?.htmlClasses?.includes('carregador-ativo') || pv?.depois?.corpoBusy) p.push('primeira visita: trava de rolagem/aria-busy não foi limpa');
   if ((pv?.depois?.inertesRestantes || []).some((x) => x !== 'menu-mobile')) p.push('primeira visita: inert sobrou no conteúdo');
   if (pv?.depois?.sessao !== '1') p.push('primeira visita: sessão não marcada');
-  if (pv?.depois?.heroImgs || !pv?.depois?.heroSvg) p.push('primeira visita: hero sem SVG ou com imagem');
+  if (!pv?.depois?.gota3d || !pv?.depois?.canvasGota || !(parseFloat(pv?.depois?.cenaOpacidade) >= 0.99) || !(parseFloat(pv?.depois?.gotaOpacidade) >= 0.99)) p.push('primeira visita: gota 3D ausente/oculta depois do carregador');
+  if (pv?.depois?.heroImgs || pv?.depois?.gotaMidia || pv?.depois?.fallbackEls) p.push('primeira visita: mídia/fallback visual no hero');
+  if (pv?.depois?.heroTextoOpacidade !== '1') p.push('primeira visita: texto do hero não visível');
   if (pv?.depois?.overflow > 1) p.push(`primeira visita: overflow depois ${pv.depois.overflow}px`);
   if (pv?.requisicoesFallback?.length) p.push('primeira visita: requisição do antigo fallback do hero');
   if (pv?.console?.erros?.length || pv?.console?.pageErrors?.length) p.push(`primeira visita: console ${[...(pv?.console?.erros || []), ...(pv?.console?.pageErrors || [])].join(' | ')}`);
   if (!pv?.segundaVisita || pv.segundaVisita.carregador || pv.segundaVisita.htmlAtivo || pv.segundaVisita.corpoBusy === 'true') p.push('sessão: carregador repetiu na recarga');
   if (pv?.segundaVisita?.metricas?.inicio !== null) p.push('sessão: carregador foi inserido na recarga');
   if (pv?.segundaVisita?.sessao !== '1') p.push('sessão: chave de sessão sumiu');
-  if (pv?.segundaVisita?.heroImgs || !pv?.segundaVisita?.heroSvg) p.push('sessão: hero sem SVG ou com imagem');
+  if (!pv?.segundaVisita?.gota3d || !pv?.segundaVisita?.canvasGota || !(parseFloat(pv?.segundaVisita?.cenaOpacidade) >= 0.99)) p.push('sessão: gota 3D ausente/oculta na recarga');
+  if (pv?.segundaVisita?.heroImgs || pv?.segundaVisita?.gotaMidia || pv?.segundaVisita?.fallbackEls) p.push('sessão: mídia/fallback visual no hero');
 
   const sw = car.semWebgl;
   if (!sw?.apareceu || !sw?.sumiu) p.push('sem WebGL: carregador não apareceu/saiu');
-  if (!(sw?.metricas?.duracaoMs >= 1180 && sw?.metricas?.duracaoMs <= 4300)) p.push(`sem WebGL: duração fora da janela (${sw?.metricas?.duracaoMs} ms)`);
-  if (sw?.estado?.gota3d || sw?.estado?.canvas) p.push('sem WebGL: cena 3D ativa');
-  if (!sw?.estado?.heroSvg || sw?.estado?.heroImgs) p.push('sem WebGL: arte SVG ausente ou imagem no hero');
-  if (sw?.estado?.arteOpacidade !== '1' || sw?.estado?.arteAltura < 80) p.push('sem WebGL: arte SVG não está visível');
-  if (sw?.estado?.textoOpacidade !== '1') p.push('sem WebGL: texto do hero não visível');
+  if (!(sw?.metricas?.duracaoMs >= 1180 && sw?.metricas?.duracaoMs <= 4000)) p.push(`sem WebGL: duração fora da janela (${sw?.metricas?.duracaoMs} ms)`);
+  if (sw?.estado?.gota3d || sw?.estado?.canvas || sw?.estado?.canvasTotalHero) p.push('sem WebGL: cena 3D ativa');
+  if (sw?.estado?.gotaCenaFilhos !== 0) p.push(`sem WebGL: cena da gota não ficou vazia (${sw?.estado?.gotaCenaFilhos} filhos)`);
+  if (sw?.estado?.heroImgs || sw?.estado?.gotaMidia || sw?.estado?.fallbackEls || sw?.estado?.arteEl) p.push('sem WebGL: fallback/imagem/arte no hero');
+  if (sw?.estado?.textoOpacidade !== '1' || !(parseFloat(sw?.estado?.paragrafoOpacidade) > 0.9)) p.push(`sem WebGL: texto do hero não visível (${sw?.estado?.textoOpacidade}, ${sw?.estado?.paragrafoOpacidade})`);
   if (sw?.estado?.carregadorPresente || sw?.estado?.inertesRestantes?.some((x) => x !== 'menu-mobile')) p.push('sem WebGL: carregador/inert sobrou');
   if (sw?.estado?.overflow > 1) p.push(`sem WebGL: overflow ${sw.estado.overflow}px`);
   if (sw?.requisicoesFallback?.length) p.push('sem WebGL: requisição do antigo fallback do hero');
@@ -1098,37 +1313,62 @@ if (!relatorio.semJs.carregadorAusente) resumo.problemas.push('sem JS: carregado
   if (!String(rd?.inicial?.transicao || '').includes('0.28s')) p.push(`reduced: fade simples ausente (${rd?.inicial?.transicao})`);
   if (rd?.inicial?.animacoesInfinitas) p.push('reduced: animação infinita no carregador');
   if (rd?.inicial?.letraInline || rd?.inicial?.svgInline || rd?.inicial?.ondaInline || rd?.inicial?.letraTransform !== 'none' || rd?.inicial?.svgTransform !== 'none' || rd?.inicial?.ondaTransform !== 'none') p.push('reduced: GSAP ativo no carregador');
-  if (!(rd?.metricas?.duracaoMs >= 1180 && rd?.metricas?.duracaoMs <= 4300)) p.push(`reduced: duração fora da janela (${rd?.metricas?.duracaoMs} ms)`);
-  if (rd?.depois?.comMovimento || rd?.depois?.gota3d) p.push('reduced: movimento/3D ativo depois do carregador');
-  if (rd?.depois?.carregadorPresente || rd?.depois?.htmlAtivo || rd?.depois?.corpoBusy === 'true') p.push('reduced: carregador/trava sobrou');
-  if (rd?.depois?.heroImgs || !rd?.depois?.heroSvg || rd?.depois?.arteOpacidade !== '1') p.push('reduced: arte SVG do hero ausente/oculta');
+  if (!(rd?.metricas?.duracaoMs >= 1180 && rd?.metricas?.duracaoMs <= 4000)) p.push(`reduced: duração fora da janela (${rd?.metricas?.duracaoMs} ms)`);
+  if (rd?.metricas?.gota3dEm === null || rd?.metricas?.saindoEm === null || rd?.metricas?.gota3dEm > rd?.metricas?.saindoEm) p.push(`reduced: saída não esperou o primeiro frame da gota (gota ${rd?.metricas?.gota3dEm}, saída ${rd?.metricas?.saindoEm})`);
+  if (rd?.depois?.comMovimento) p.push('reduced: movimento ativo depois do carregador');
+  if (!rd?.depois?.gota3d || !rd?.depois?.canvasGota || rd?.depois?.cenaOpacidade !== '1' || rd?.depois?.gotaOpacidade !== '1') p.push('reduced: gota 3D parada ausente/oculta no hero');
+  if (rd?.depois?.heroImgs || rd?.depois?.gotaMidia || rd?.depois?.fallbackEls) p.push('reduced: mídia/fallback visual no hero');
+  if (rd?.depois?.carregadorPresente || rd?.depois?.htmlAtivo || rd?.depois?.corpoBusy) p.push('reduced: carregador/trava sobrou');
   if (rd?.depois?.sessao !== '1') p.push('reduced: sessão não marcada');
   if (rd?.depois?.overflow > 1) p.push(`reduced: overflow ${rd.depois.overflow}px`);
   if (rd?.console?.erros?.length || rd?.console?.pageErrors?.length) p.push(`reduced: console ${[...(rd?.console?.erros || []), ...(rd?.console?.pageErrors || [])].join(' | ')}`);
 
   const rl = car.redeLenta;
+  if (!rl?.cacheLimpo) p.push('rede lenta: cenário não rodou com cache limpo');
   if (!rl?.apareceu || !rl?.sumiu) p.push('rede lenta: carregador não apareceu/saiu');
-  if (!rl?.reqFontes) p.push('rede lenta: nenhuma fonte foi requisitada');
-  if (!rl?.meio?.presente || rl?.meio?.saindo) p.push('rede lenta: carregador não permaneceu enquanto as fontes estavam pendentes');
-  if (!(rl?.meio?.valor >= 45 && rl?.meio?.valor < 100)) p.push(`rede lenta: progresso não refletiu a tarefa pendente (${rl?.meio?.valor}%)`);
+  if (!(rl?.reqThree >= 1)) p.push('rede lenta: chunk three não foi requisitado');
+  if (!rl?.meio?.presente || rl?.meio?.saindo) p.push('rede lenta: carregador não permaneceu enquanto a gota 3D carregava');
+  if (!(rl?.meio?.valor >= 35 && rl?.meio?.valor < 100)) p.push(`rede lenta: progresso não refletiu a tarefa pendente (${rl?.meio?.valor}%)`);
   if (rl?.meio?.corpoBusy !== 'true') p.push('rede lenta: aria-busy ausente durante o carregamento');
-  if (!rl?.atingiu100) p.push('rede lenta: progresso não chegou a 100% depois das fontes');
-  if (!(rl?.metricas?.duracaoMs >= 1180 && rl?.metricas?.duracaoMs <= 4300)) p.push(`rede lenta: duração fora da janela (${rl?.metricas?.duracaoMs} ms)`);
-  if (rl?.depois?.carregadorPresente || rl?.depois?.htmlAtivo || rl?.depois?.corpoBusy === 'true' || rl?.depois?.inertesRestantes?.some((x) => x !== 'menu-mobile')) p.push('rede lenta: carregador/inert sobrou');
-  if (rl?.depois?.heroImgs || !rl?.depois?.heroSvg || rl?.depois?.arteOpacidade !== '1') p.push('rede lenta: arte SVG do hero ausente/oculta');
+  if (!(rl?.metricas?.duracaoMs >= 1180 && rl?.metricas?.duracaoMs <= 4000)) p.push(`rede lenta: duração fora da janela (${rl?.metricas?.duracaoMs} ms)`);
+  if (rl?.depois?.carregadorPresente || rl?.depois?.htmlAtivo || rl?.depois?.corpoBusy || rl?.depois?.inertesRestantes?.some((x) => x !== 'menu-mobile')) p.push('rede lenta: carregador/inert sobrou');
+  if (!rl?.depois?.gota3d || !rl?.depois?.canvasGota || rl?.depois?.cenaOpacidade !== '1' || rl?.depois?.gotaOpacidade !== '1') p.push('rede lenta: gota 3D ausente/oculta no hero mobile');
+  if (rl?.depois?.heroImgs || rl?.depois?.gotaMidia || rl?.depois?.fallbackEls) p.push('rede lenta: mídia/fallback visual no hero');
+  if (rl?.depois?.textoOpacidade !== '1') p.push('rede lenta: texto do hero não visível');
   if (!rl?.depois?.manropePronta || rl?.depois?.fontesStatus !== 'loaded') p.push('rede lenta: fontes não terminaram de carregar');
-  if (rl?.depois?.gota3d) p.push('rede lenta: 3D ativo no mobile');
   if (rl?.depois?.sessao !== '1' || rl?.depois?.overflow > 1) p.push('rede lenta: sessão/overflow incorretos');
+  const rec = rl?.depois?.recursos;
+  if (!rec || !(rec.total > 0) || !(rec.comTransferencia > 0)) p.push('rede lenta: recursos sem transferência real de rede');
+  if (!rec?.three || !(rec.three.transferSize > 0)) p.push('rede lenta: three.module sem transferência de rede (cache?)');
+  if (!(rec?.three?.durationMs >= 300)) p.push(`rede lenta: three.module não demorou o esperado na rede lenta (${rec?.three?.durationMs} ms)`);
   if (rl?.console?.erros?.length || rl?.console?.pageErrors?.length) p.push(`rede lenta: console ${[...(rl?.console?.erros || []), ...(rl?.console?.pageErrors || [])].join(' | ')}`);
 
   const lm = car.limite;
   if (!lm?.apareceu || !lm?.sumiu) p.push('limite 4 s: carregador não apareceu/saiu');
   if (!lm?.viuSaida) p.push('limite 4 s: saída forçada não foi vista');
   if (lm?.saida?.status && lm.saida.status !== 'Abrindo o site.') p.push(`limite 4 s: status de saída forçada inesperado (${lm.saida.status})`);
-  if (!(lm?.metricas?.duracaoMs >= 1180 && lm?.metricas?.duracaoMs <= 4250)) p.push(`limite 4 s: duração fora do teto (${lm?.metricas?.duracaoMs} ms)`);
-  if (lm?.depois?.carregadorPresente || lm?.depois?.htmlAtivo || lm?.depois?.corpoBusy === 'true') p.push('limite 4 s: carregador/trava ficou no DOM');
-  if (lm?.depois?.inertesRestantes?.some((x) => x !== 'menu-mobile')) p.push('limite 4 s: inert sobrou');
-  if (lm?.depois?.sessao !== '1' || lm?.depois?.heroImgs || !lm?.depois?.heroSvg || lm?.depois?.arteOpacidade !== '1' || lm?.depois?.overflow > 1) p.push('limite 4 s: estado final do hero/sessão incorreto');
+  if (!(lm?.metricasAntes?.duracaoMs >= 1180 && lm?.metricasAntes?.duracaoMs <= 4000)) p.push(`limite 4 s: duração fora do teto (${lm?.metricasAntes?.duracaoMs} ms)`);
+  if (lm?.metricasAntes?.gota3dEm !== null) p.push('limite 4 s: gota 3D marcou presença antes do prazo (teste inválido)');
+  if (lm?.metricasAntes?.saindoEm === null) p.push('limite 4 s: início da saída não registrado');
+  if (lm?.depois?.carregadorPresente || lm?.depois?.htmlAtivo || lm?.depois?.corpoBusy) p.push('limite 4 s: carregador/trava ficou no DOM');
+  if (lm?.antes?.carregadorPresente || lm?.antes?.htmlAtivo || lm?.antes?.corpoBusy) p.push('limite 4 s: carregador/trava sobrou antes da gota tardia');
+  if (lm?.antes?.inertesRestantes?.some((x) => x !== 'menu-mobile')) p.push('limite 4 s: inert sobrou antes da gota tardia');
+  if (lm?.antes?.sessao !== '1') p.push('limite 4 s: sessão não marcada');
+  if (lm?.antes?.gota3d || lm?.antes?.canvasGota || lm?.antes?.gotaCenaFilhos !== 0) p.push('limite 4 s: hero não ficou vazio no lugar da gota');
+  if (lm?.antes?.heroImgs || lm?.antes?.gotaMidia || lm?.antes?.fallbackEls) p.push('limite 4 s: mídia/fallback visual no hero');
+  if (lm?.antes?.textoOpacidade !== '1' || !(parseFloat(lm?.antes?.paragrafoOpacidade) > 0.9)) p.push(`limite 4 s: texto do hero não visível (${lm?.antes?.textoOpacidade}, ${lm?.antes?.paragrafoOpacidade})`);
+  if (lm?.antes?.overflow > 1) p.push(`limite 4 s: overflow antes ${lm.antes.overflow}px`);
+  if (!lm?.gotaTardia) p.push('limite 4 s: gota 3D não apareceu depois de liberada');
+  if (!lm?.fadeInicio?.gota3d || !lm?.fadeInicio?.canvasGota) p.push('limite 4 s: gota tardia sem classe/canvas');
+  if (!String(lm?.fadeInicio?.transicaoCompleta || '').includes('0.9s')) p.push(`limite 4 s: transição de fade ausente (${lm?.fadeInicio?.transicaoCompleta})`);
+  if (!(parseFloat(lm?.fadeInicio?.cenaOpacidade) < 0.95)) p.push(`limite 4 s: gota tardia entrou sem fade (opacidade inicial ${lm?.fadeInicio?.cenaOpacidade})`);
+  const meioFade = parseFloat(lm?.fadeMeio?.cenaOpacidade);
+  if (!(meioFade > 0.05 && meioFade < 0.98)) p.push(`limite 4 s: fade da gota tardia fora do esperado (${lm?.fadeMeio?.cenaOpacidade})`);
+  if (lm?.metricasDepois?.gota3dEm === null) p.push('limite 4 s: chegada tardia da gota não registrada');
+  if (lm?.depois?.gota3d !== true || lm?.depois?.canvasGota !== true || lm?.depois?.cenaOpacidade !== '1' || lm?.depois?.gotaOpacidade !== '1') p.push('limite 4 s: gota tardia não ficou visível ao final');
+  if (lm?.depois?.heroImgs || lm?.depois?.gotaMidia || lm?.depois?.fallbackEls) p.push('limite 4 s: mídia/fallback visual no hero final');
+  if (lm?.depois?.textoOpacidade !== '1' || lm?.depois?.inertesRestantes?.some((x) => x !== 'menu-mobile') || lm?.depois?.overflow > 1) p.push('limite 4 s: estado final do hero/sessão incorreto');
+  if (lm?.requisicoesFallback?.length) p.push('limite 4 s: requisição do antigo fallback do hero');
   if (lm?.console?.erros?.length || lm?.console?.pageErrors?.length) p.push(`limite 4 s: console ${[...(lm?.console?.erros || []), ...(lm?.console?.pageErrors || [])].join(' | ')}`);
 
   resumo.problemas.push(...p.map((x) => `carregador: ${x}`));
