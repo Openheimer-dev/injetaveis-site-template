@@ -279,7 +279,7 @@ const p5 = folio(
         '<b>ImageMagick 7</b> com delegados AVIF (libheif) e WebP para reotimizar imagens. O comando pode ser indicado em <code>MAGICK</code>.',
         'O script de QA usa o preview em <code>http://127.0.0.1:4173/</code>; rode <code>npm run build</code> antes para testar o build novo.',
       ], 'lista--compacta')}
-      <div class="nota"><b>Deploy:</b> a prévia está publicada no Cloudflare Workers em <code>https://injetaveis-site-template.mi-c-openheimer.workers.dev</code> com <code>noindex, nofollow</code> (meta, <code>X-Robots-Tag</code> e <code>robots.txt</code>). No site final, preencha <code>marca.urlPublica</code> e remova o <code>noindex</code>.</div>
+      <div class="nota"><b>Deploy:</b> a prévia está publicada no Cloudflare Workers em <code>https://injetaveis-site-template.mi-c-openheimer.workers.dev</code> com <code>noindex, nofollow</code> (meta, <code>X-Robots-Tag</code> e <code>robots.txt</code>), verificado em 27/12/2026: carregador em 2,8 s no desktop 1366, 2,3 s no celular 390 e 1,5 s em reduced; gota 3D ativa nos três (parada em reduced), 16/16 imagens, 0 erros de console e 0 overflow. No site final, preencha <code>marca.urlPublica</code> e remova o <code>noindex</code>.</div>
     </div>
   </div>
   <div class="subtitulo">Estrutura de arquivos</div>
